@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2024 The LineageOS Project
+
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The Goodix under-display fingerprint sensor is a UDFPS device.
+         These values MUST match the physical sensor location for the
+         FOD circle to align. The x/y/radius below are the ROG Phone 5/5s
+         panel coordinates in pixels (1080x2448 panel). Verify against
+         your extracted vendor overlay / stock and adjust if the circle
+         is offset. -->
+    <java-symbol type="array" name="config_udfps_sensor_props" />
+
+    <!-- Type of the udfps sensor: 3 = optical under-display -->
+    <integer name="config_fingerprintUdfpsProps">3</integer>
+
+    <!-- Sensor location: x, y, radius (pixels) -->
+    <integer-array name="config_udfps_sensor_props">
+        <item>540</item>
+        <item>1953</item>
+        <item>145</item>
+    </integer-array>
+
+    <!-- Whether the display supports HBM for FOD -->
+    <bool name="config_supportsUdfpsHbm">true</bool>
+
+    <!-- Ignore incorrect biometric enrollment states when starting UDFPS -->
+    <bool name="config_is_powerbutton_fps">false</bool>
+
+    <!-- Devices with a notch: none on anakin -->
+    <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+</resources>

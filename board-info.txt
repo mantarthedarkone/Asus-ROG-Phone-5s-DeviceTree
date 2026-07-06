@@ -1,0 +1,2 @@
+require version-baseband=SW_[A-Z0-9._]*_MR[0-9]*
+require version-bootloader=[A-Z0-9._]*

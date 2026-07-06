@@ -1,0 +1,10 @@
+# Radio / firmware images for ASUS ROG Phone 5 / 5s (anakin)
+#
+# These are pulled from the firmware partitions, not /vendor. Generate the
+# authoritative list with:  ./extract-files.py --section firmware adb
+#
+# Seed entries (verify against your firmware dump):
+radio/cnss.mbn
+radio/modem.img
+radio/bdwlan.elf
+radio/NON-HLOS.bin

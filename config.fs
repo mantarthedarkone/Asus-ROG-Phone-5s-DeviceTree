@@ -1,0 +1,5 @@
+[AID_VENDOR_QDSS]
+value: 2910
+
+[AID_VENDOR_QRTR]
+value: 2906

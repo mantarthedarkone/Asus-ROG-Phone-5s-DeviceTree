@@ -1,0 +1,26 @@
+//
+// Copyright (C) 2021-2024 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+    imports: [
+        "hardware/qcom-caf/bootctrl",
+    ],
+}
+
+// SurfaceFlinger UDFPS extension for the Goodix under-display sensor.
+// Provides the touched-region callback SurfaceFlinger uses to trigger
+// the high-brightness FOD illumination.
+cc_library_static {
+    name: "libudfps_extension.anakin",
+    srcs: ["UdfpsExtension.cpp"],
+    include_dirs: [
+        "frameworks/native/services/surfaceflinger/CompositionEngine/include",
+    ],
+    header_libs: [
+        "generated_kernel_headers",
+    ],
+    vendor: true,
+}
