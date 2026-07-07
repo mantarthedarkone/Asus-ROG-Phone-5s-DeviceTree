@@ -139,8 +139,8 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml
 
 # NFC
-$(call inherit-product, vendor/nxp/nfc/nfc-vendor-product.mk)
-$(call inherit-product, vendor/nxp/secure_element/se-vendor-product.mk)
+# TODO(nfc): NXP vendor makefile not available for 23.2 — restubbed. $(call inherit-product, vendor/nxp/nfc/nfc-vendor-product.mk)
+# TODO(nfc): $(call inherit-product, vendor/nxp/secure_element/se-vendor-product.mk)
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.xml \
