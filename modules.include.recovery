@@ -1,4 +1,2 @@
-focaltech_fts_rog.ko
-focaltech_fts_rog2.ko
-asus_global_var.ko
-msm_drm.ko
+# Monolithic Kirisakura kernel (NetHunter + 5S FP): all first-stage drivers are
+# built into the kernel Image (=y), so vendor_boot needs no kernel modules.
