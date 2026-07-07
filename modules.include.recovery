@@ -1,2 +1,1 @@
-# Monolithic Kirisakura kernel (NetHunter + 5S FP): all first-stage drivers are
-# built into the kernel Image (=y), so vendor_boot needs no kernel modules.
+# Monolithic kernel: no vendor_boot modules.

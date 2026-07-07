@@ -1,5 +1,1 @@
-# Monolithic Kirisakura kernel. Almost everything is =y in the Image;
-# only these are built as modules.
-focaltech_fts_rog2.ko
-sx932x_2nd.ko
-8188eu.ko
+# Monolithic kernel: no vendor modules.
