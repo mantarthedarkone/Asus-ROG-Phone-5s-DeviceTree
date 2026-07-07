@@ -61,7 +61,7 @@ blob_fixups: blob_fixups_user_type = {
 module = ExtractUtilsModule(
     'anakin',
     'asus',
-    add_firmware_proprietary_file=True,
+    add_firmware_proprietary_file=False,
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
