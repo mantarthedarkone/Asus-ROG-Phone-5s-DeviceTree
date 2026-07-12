@@ -1,0 +1,29 @@
+<!--
+     Copyright (C) 2021-2024 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Device manifest fragment for ASUS-specific vendor HALs on anakin (5s).
+-->
+<manifest version="2.0" type="device" target-level="5">
+    <!-- Camera -->
+    <hal format="hidl">
+        <name>vendor.asus.bspcam</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IAsusBspCameraInterface</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- Fingerprint (Goodix daemon behind biometrics@2.1-service) -->
+    <hal format="hidl">
+        <name>vendor.goodix.hardware.biometrics.fingerprint</name>
+        <transport>hwbinder</transport>
+        <version>2.1</version>
+        <interface>
+            <name>IGoodixFingerprintDaemon</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</manifest>

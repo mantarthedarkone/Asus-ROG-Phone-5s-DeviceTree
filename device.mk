@@ -7,10 +7,18 @@
 # Inherit from our proprietary files directory.
 $(call inherit-product, vendor/asus/anakin/anakin-vendor.mk)
 
+# IAmTheDarkOne 5.4 (QGKI or monothlic) — not stock android12-5.4 GKI naming;
+# 5.4 lacks MREMAP_DONTUNMAP unless backported. Dexpreopt cannot infer UFFD GC
+# from a custom LOCALVERSION (e.g. 5.4.241-IAmTheDarkOne-qgki-...).
+PRODUCT_ENABLE_UFFD_GC := false
+
 # A/B
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 
-PRODUCT_RO_FILE_SYSTEM ?= ext4
+# Size logical partition images to their content (+reserved), not a fixed size
+PRODUCT_USE_DYNAMIC_PARTITION_SIZE := true
+
+PRODUCT_RO_FILE_SYSTEM := erofs
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
@@ -71,6 +79,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/fstab.default:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.default \
     $(LOCAL_PATH)/init/fstab.default:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.emmc \
     $(LOCAL_PATH)/init/init.goodixfp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodixfp.rc
+
+# Mount point for ASUS batinfo ext4 partition (init.asus.rc); required for system.img SELinux labeling.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/batinfo/.keep:$(TARGET_COPY_OUT_SYSTEM)/batinfo/.keep
 
 # UDFPS extension consumed by SurfaceFlinger for the FOD overlay
 TARGET_SURFACEFLINGER_UDFPS_LIB := //$(LOCAL_PATH):libudfps_extension.anakin
@@ -154,7 +166,6 @@ PRODUCT_PACKAGES += \
 
 # Sensors
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
 PRODUCT_PACKAGES += \
     android.hardware.sensors-service.multihal \
@@ -162,6 +173,20 @@ PRODUCT_PACKAGES += \
 
 # Shipping API
 PRODUCT_SHIPPING_API_LEVEL := 30
+
+# IAmTheDarkOne ROM kernel (5.4.241-IAmTheDarkOne-qgki / monothlic NH) uses a
+# custom LOCALVERSION. check_vintf can't resolve a kernel FCM level for that
+# string ("No runtime info from device"). Skip the --kernel requirement
+# enforcement; full manifest/compat-matrix VINTF checks still run.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+# --- Bring-up debug: make adb/logcat reachable as early as possible + verbose logging.
+# adb secure off (no auth prompt), adb root, default USB = adb, and full logd verbosity.
+# Remove these once the ROM boots cleanly.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.logd.kernel=true \
+    persist.logd.size=8M \
+    persist.log.tag=V
 
 # Touch
 PRODUCT_PACKAGES += \

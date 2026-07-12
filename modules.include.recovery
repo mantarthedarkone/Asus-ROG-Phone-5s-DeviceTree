@@ -1,0 +1,10 @@
+asus_global_var.ko
+focaltech_fts_rog.ko
+sx932x.ko
+sx932x_2nd.ko
+usbnet.ko
+asix.ko
+ax88179_178a.ko
+cdc_ether.ko
+cdc_ncm.ko
+uas.ko

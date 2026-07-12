@@ -3,6 +3,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
+# IAmTheDarkOne unofficial LineageOS variant for ASUS ROG Phone 5s (anakin).
+# Kernel LOCALVERSION: -IAmTheDarkOne / -IAmTheDarkOne-qgki
+# ROM version suffix: UNOFFICIAL-IAmTheDarkOne-anakin
+#
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
@@ -19,6 +23,9 @@ PRODUCT_DEVICE := anakin
 PRODUCT_MANUFACTURER := asus
 PRODUCT_MODEL := ASUS_I005D
 PRODUCT_NAME := lineage_anakin
+
+# Lineage UNOFFICIAL id → LINEAGE_VERSION …-UNOFFICIAL-IAmTheDarkOne-anakin
+TARGET_UNOFFICIAL_BUILD_ID := IAmTheDarkOne
 
 PRODUCT_GMS_CLIENTID_BASE := android-asus
 

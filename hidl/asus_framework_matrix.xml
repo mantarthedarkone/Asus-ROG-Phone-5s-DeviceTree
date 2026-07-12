@@ -1,0 +1,60 @@
+<!--
+     Copyright (C) 2021-2024 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Framework-side declarations for ASUS vendor HALs exposed on anakin (5s).
+     Based on Lineage sake (ROG 5) with anakin stock dump deltas.
+-->
+<compatibility-matrix version="2.0" type="framework">
+    <!-- Camera (ASUS BSP tuning; optional on framework side) -->
+    <hal format="hidl" optional="true">
+        <name>vendor.asus.bspcam</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IAsusBspCameraInterface</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- Goodix vendor daemon backing the 2.1 biometrics HAL -->
+    <hal format="hidl" optional="true">
+        <name>vendor.goodix.hardware.biometrics.fingerprint</name>
+        <transport>hwbinder</transport>
+        <version>2.1</version>
+        <interface>
+            <name>IGoodixFingerprintDaemon</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- Stock WW-33 vendor manifest: vendor.asus.hardware2.vibratorcontrol2 -->
+    <hal format="aidl" optional="true">
+        <name>vendor.asus.hardware2.vibratorcontrol2</name>
+        <version>1</version>
+        <interface>
+            <name>IVibratorcontrol2</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- Pixelworks Iris5 display co-processor HALs (proprietary, ASUS ROG5) -->
+    <hal format="hidl" optional="true">
+        <name>vendor.pixelworks.hardware.display</name>
+        <transport>hwbinder</transport>
+        <version>1.1</version>
+        <interface>
+            <name>IIris</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl" optional="true">
+        <name>vendor.pixelworks.hardware.feature</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IIrisFeature</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</compatibility-matrix>

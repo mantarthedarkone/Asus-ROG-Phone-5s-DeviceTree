@@ -82,9 +82,9 @@
             <instance>default</instance>
         </interface>
     </hal>
-    <vendor-ndk>
-        <version>30</version>
-    </vendor-ndk>
+    <!-- VNDK was deprecated in Android 14 and removed in Android 16; the framework
+         manifest advertises no VNDK versions, so a <vendor-ndk> requirement here is
+         unsatisfiable. Dropped for the A16 (lineage-23.2) build. -->
     <system-sdk>
         <version>30</version>
     </system-sdk>

@@ -64,13 +64,19 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth/include
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := lahaina
 
-# DTB
+# DTB — stock lahaina multi-DTB only. The kernel tree was packing ~59 upstream
+# arm64 DTBs (Pine64/Hikey/…) into vendor_boot; ABL then selects idx 0 and
+# rejects the image → instant fastboot. Use stock DTBs until anakin DTBs build.
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_BOOT_HEADER_VERSION := 4
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
+# Stock ABL (Post-CS10) only accepts boot/vendor_boot header v3. Header v4
+# (recovery ramdisk table) is rejected immediately back to fastboot.
+BOARD_BOOT_HEADER_VERSION := 3
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 
 # DTBO
-BOARD_KERNEL_SEPARATED_DTBO := true
+# BOARD_KERNEL_SEPARATED_DTBO := true  (using prebuilt stock dtbo)
+BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 
 # Display
 SOONG_CONFIG_qtidisplay_udfps := true
@@ -107,7 +113,19 @@ BOARD_KERNEL_CMDLINE := \
     pcie_ports=compat \
     service_locator.enable=1 \
     swiotlb=0 \
-    kpti=off
+    kpti=off \
+    androidboot.selinux=permissive \
+    androidboot.first_stage_console=1 \
+    ignore_loglevel \
+    initcall_debug \
+    ramoops.mem_address=0x9b800000 \
+    ramoops.mem_size=0x400000 \
+    ramoops.console_size=0x100000 \
+    ramoops.pmsg_size=0x40000 \
+    ramoops.record_size=0x40000 \
+    ramoops.ftrace_size=0x40000 \
+    ramoops.dump_oops=1 \
+    ramoops.ecc=1
 
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
 
@@ -120,9 +138,15 @@ BOARD_RAMDISK_USE_LZ4 := true
 
 BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
-TARGET_KERNEL_CONFIG := anakin_nethunter_defconfig
+# IAmTheDarkOne QGKI kernel (lahaina + ZS673KS/anakin) — modular vendor_dlkm
+# Defconfig LOCALVERSION=-IAmTheDarkOne-qgki; monothlic NH uses -IAmTheDarkOne
+TARGET_KERNEL_CONFIG := anakin_qgki_defconfig
 TARGET_KERNEL_SOURCE := kernel/asus/sm8350
 TARGET_KERNEL_NO_GCC := true
+TARGET_KERNEL_ADDITIONAL_FLAGS := \
+    KBUILD_BUILD_USER=IAmTheDarkOne \
+    KBUILD_BUILD_HOST=anakin
+
 
 # Partitions
 BOARD_ASUS_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor vendor_dlkm
@@ -155,6 +179,7 @@ endif
 BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
 BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := $(PRODUCT_RO_FILE_SYSTEM)
 
@@ -171,13 +196,16 @@ TARGET_BOARD_PLATFORM := lahaina
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
-# Recovery
+# Recovery — standalone recovery.img for `fastboot boot` (stock ABL is header
+# v3, so recovery-in-vendor_boot / header v4 is not usable). MainlineCommon
+# defaults TARGET_NO_RECOVERY=true; override so we still build recovery.img.
+TARGET_NO_RECOVERY := false
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
 BOARD_INCLUDE_RECOVERY_DTBO := true
-BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
-BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := false
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := false
 BOOT_KERNEL_MODULES := $(strip $(shell cat $(DEVICE_PATH)/modules.include.recovery))
-
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(BOOT_KERNEL_MODULES)
+BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(BOOT_KERNEL_MODULES)
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/init/fstab.default
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_UI_MARGIN_HEIGHT := 100
@@ -216,3 +244,13 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
 # Inherit from the proprietary version
 -include vendor/asus/anakin/BoardConfigVendor.mk
+
+# --- Bring-up: A13 vendor codec2/QTI blobs are built against the A13 libcodec2_vndk
+# ABI and trip check_elf_file's unresolved-symbol / VNDK checks against A16 platform
+# libs, though they resolve at runtime inside the vendor codec2 namespace. Skip the
+# prebuilt ELF check during bring-up.
+BUILD_BROKEN_PREBUILT_ELF_FILES := true
+
+# Stock vendor blob build.prop and the build system both set ro.board.platform/model
+# (identical values). Allow the duplicate instead of erroring.
+BUILD_BROKEN_DUP_SYSPROP := true
