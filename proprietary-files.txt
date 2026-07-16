@@ -8,9 +8,73 @@
 
 
 vendor/bin/hw/android.hardware.atrace@1.0-service
-vendor/bin/hw/android.hardware.audio.service
+# Built from AOSP (hardware/interfaces) — stock A13 binary/impls fail TypeConverter::mTable on LOS23
+# vendor/bin/hw/android.hardware.audio.service
+
+# ADSP / PDR / audio configs — see device.mk (CAF builds audioadsprpcd; libjson from AOSP)
+vendor/bin/adsprpcd
+vendor/bin/cdsprpcd
+vendor/bin/pd-mapper
+vendor/lib/libadsprpc.so
+vendor/lib/libadsp_default_listener.so
+vendor/lib/libcdsp_default_listener.so
+vendor/lib/libmdsprpc.so
+vendor/lib/libqmi_csi.so
+vendor/lib/libsdsprpc.so
+vendor/lib/libssc_default_listener.so
+vendor/lib64/libadsprpc.so
+vendor/lib64/libadsp_default_listener.so
+vendor/lib64/libcdsp_default_listener.so
+vendor/lib64/libmdsprpc.so
+vendor/lib64/libqmi_csi.so
+vendor/lib64/libsdsprpc.so
+vendor/lib64/libssc_default_listener.so
+vendor/etc/audio_policy_configuration.xml
+vendor/etc/audio_policy_volumes.xml
+vendor/etc/audio_effects.xml
+vendor/etc/mixer_paths.xml
+vendor/etc/seccomp_policy/codec2.vendor.base-arm.policy
+vendor/etc/seccomp_policy/codec2.vendor.ext-arm.policy
+# RIL / modem (also PRODUCT_COPY_FILES in device.mk — keep list in sync)
+vendor/etc/seccomp_policy/qcrilnr@2.0.policy
+vendor/etc/seccomp_policy/imsrtp.policy
+vendor/bin/rmt_storage
+vendor/bin/pm-service
+vendor/bin/pm-proxy
+vendor/bin/init.mdm.sh
+vendor/bin/tftp_server
+vendor/bin/netmgrd
+vendor/bin/port-bridge
+vendor/bin/time_daemon
+vendor/bin/init.class_main.sh
+vendor/bin/init.qcom.sh
+vendor/bin/init.qcom.early_boot.sh
+vendor/bin/init.qcom.post_boot.sh
+vendor/bin/init.qcom.class_core.sh
+vendor/bin/init.qcom.efs.sync.sh
+vendor/etc/data/dsi_config.xml
+vendor/etc/data/netmgr_config.xml
+vendor/etc/qcril_database/qcrilNr.db
+vendor/etc/qcril_database/upgrade/config/6.0_config.sql
+vendor/etc/qcril_database/upgrade/config/7.0_config.sql
+vendor/etc/qcril_database/upgrade/config/8.0_config.sql
+vendor/etc/qcril_database/upgrade/other/0_initial_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/1_version_intro_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/2_version_add_wps_config_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/3_version_update_wps_config_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/4_version_update_ecc_table_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/5_version_update_ecc_table_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/6_version_change_property_table_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/7_version_update_ecc_table_qcrilnr.sql
+vendor/etc/qcril_database/upgrade/other/8_version_update_ecc_table.sql
+vendor/lib64/libqrtr.so
+vendor/lib64/libqsocket.so
+# librmnetctl: opensource (dataservices/rmnetctl) — not proprietary COPY
+vendor/lib64/libnlnetmgr.so
+vendor/lib64/libnetmgr_common.so
 vendor/bin/hw/android.hardware.biometrics.face@1.0-service.faceauth
 vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+vendor/etc/init/android.hardware.biometrics.fingerprint@2.1-service.rc
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
 vendor/bin/hw/android.hardware.boot@1.1-service
 vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
@@ -61,6 +125,8 @@ vendor/bin/hw/vendor.qti.hardware.iop@2.0-service
 vendor/bin/hw/vendor.qti.hardware.perf@2.2-service
 vendor/bin/hw/vendor.qti.hardware.qccvndhal@1.0-service
 vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
+# Required by vendor/etc/init/qseecomd.rc (class core). Was missing from image.
+vendor/bin/qseecomd
 vendor/bin/hw/vendor.qti.hardware.qteeconnector@1.0-service
 vendor/bin/hw/vendor.qti.hardware.secdisplay@1.0-service
 vendor/bin/hw/vendor.qti.hardware.secureprocessor@1.0
@@ -217,7 +283,10 @@ vendor/etc/permissions/android.hardware.sensor.proximity.xml
 vendor/etc/permissions/android.hardware.sensor.stepcounter.xml
 vendor/etc/permissions/android.hardware.sensor.stepdetector.xml
 vendor/etc/permissions/android.hardware.telephony.gsm.xml
-vendor/etc/permissions/android.hardware.telephony.ims.xml
+# 2026-07-15: IMS feature declared but no ImsService shipped -> telephony wedges
+# (RILJ: "Feature android.hardware.telephony.ims is declared, but service IMS is
+# missing"). Re-add together with the qti ims stack (org.codeaurora.ims etc).
+# vendor/etc/permissions/android.hardware.telephony.ims.xml
 vendor/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
 vendor/etc/permissions/android.hardware.usb.accessory.xml
 vendor/etc/permissions/android.hardware.usb.host.xml
@@ -716,14 +785,15 @@ vendor/lib/com.qualcomm.qti.uceservice@2.2.so
 vendor/lib/com.qualcomm.qti.uceservice@2.3.so
 vendor/lib/ese_client.so
 vendor/lib/hal_libnfc.so
-vendor/lib/hw/android.hardware.audio.effect@2.0-impl.so
-vendor/lib/hw/android.hardware.audio.effect@4.0-impl.so
-vendor/lib/hw/android.hardware.audio.effect@5.0-impl.so
-vendor/lib/hw/android.hardware.audio.effect@6.0-impl.so
-vendor/lib/hw/android.hardware.audio@2.0-impl.so
-vendor/lib/hw/android.hardware.audio@4.0-impl.so
-vendor/lib/hw/android.hardware.audio@5.0-impl.so
-vendor/lib/hw/android.hardware.audio@6.0-impl.so
+# AOSP HIDL audio/effect impls (see device.mk) — stock need removed TypeConverter::mTable
+# vendor/lib/hw/android.hardware.audio.effect@2.0-impl.so
+# vendor/lib/hw/android.hardware.audio.effect@4.0-impl.so
+# vendor/lib/hw/android.hardware.audio.effect@5.0-impl.so
+# vendor/lib/hw/android.hardware.audio.effect@6.0-impl.so
+# vendor/lib/hw/android.hardware.audio@2.0-impl.so
+# vendor/lib/hw/android.hardware.audio@4.0-impl.so
+# vendor/lib/hw/android.hardware.audio@5.0-impl.so
+# vendor/lib/hw/android.hardware.audio@6.0-impl.so
 vendor/lib/hw/android.hardware.bluetooth.audio@2.0-impl.so
 vendor/lib/hw/android.hardware.bluetooth@1.0-impl-qti.so
 vendor/lib/hw/android.hardware.camera.provider@2.4-impl.so
@@ -772,6 +842,12 @@ vendor/lib/hw/vendor.qti.hardware.soter@1.0-impl.so
 vendor/lib/hw/vendor.qti.sla.service@1.0-impl.so
 vendor/lib/hw/vibrator.default.so
 vendor/lib/hw/vulkan.adreno.so
+vendor/lib/egl/eglSubDriverAndroid.so
+vendor/lib/egl/libEGL_adreno.so
+vendor/lib/egl/libGLESv1_CM_adreno.so
+vendor/lib/egl/libGLESv2_adreno.so
+vendor/lib/egl/libq3dtools_adreno.so
+vendor/lib/egl/libq3dtools_esx.so
 vendor/lib/libDxHdcp.so
 vendor/lib/libFileMux_proprietary.so
 vendor/lib/libGPTEE_vendor.so
@@ -970,6 +1046,7 @@ vendor/lib/vendor.qti.hardware.qccvndhal@1.0.so
 vendor/lib/vendor.qti.hardware.qconfig@1.0.so
 vendor/lib/vendor.qti.hardware.qdutils_disp@1.0.so
 vendor/lib/vendor.qti.hardware.qseecom@1.0.so
+vendor/lib/libdrmfs.so
 vendor/lib/vendor.qti.hardware.qteeconnector@1.0.so
 vendor/lib/vendor.qti.hardware.radio.am@1.0.so
 vendor/lib/vendor.qti.hardware.radio.atcmdfwd@1.0.so
@@ -1049,14 +1126,15 @@ vendor/lib64/com.qualcomm.qti.uceservice@2.2.so
 vendor/lib64/com.qualcomm.qti.uceservice@2.3.so
 vendor/lib64/ese_client.so
 vendor/lib64/hal_libnfc.so
-vendor/lib64/hw/android.hardware.audio.effect@2.0-impl.so
-vendor/lib64/hw/android.hardware.audio.effect@4.0-impl.so
-vendor/lib64/hw/android.hardware.audio.effect@5.0-impl.so
-vendor/lib64/hw/android.hardware.audio.effect@6.0-impl.so
-vendor/lib64/hw/android.hardware.audio@2.0-impl.so
-vendor/lib64/hw/android.hardware.audio@4.0-impl.so
-vendor/lib64/hw/android.hardware.audio@5.0-impl.so
-vendor/lib64/hw/android.hardware.audio@6.0-impl.so
+# AOSP HIDL audio/effect impls — see lib/ counterparts above
+# vendor/lib64/hw/android.hardware.audio.effect@2.0-impl.so
+# vendor/lib64/hw/android.hardware.audio.effect@4.0-impl.so
+# vendor/lib64/hw/android.hardware.audio.effect@5.0-impl.so
+# vendor/lib64/hw/android.hardware.audio.effect@6.0-impl.so
+# vendor/lib64/hw/android.hardware.audio@2.0-impl.so
+# vendor/lib64/hw/android.hardware.audio@4.0-impl.so
+# vendor/lib64/hw/android.hardware.audio@5.0-impl.so
+# vendor/lib64/hw/android.hardware.audio@6.0-impl.so
 vendor/lib64/hw/android.hardware.bluetooth.audio@2.0-impl.so
 vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so
 vendor/lib64/hw/android.hardware.camera.provider@2.4-impl.so
@@ -1105,6 +1183,12 @@ vendor/lib64/hw/vendor.qti.hardware.soter@1.0-impl.so
 vendor/lib64/hw/vendor.qti.sla.service@1.0-impl.so
 vendor/lib64/hw/vibrator.default.so
 vendor/lib64/hw/vulkan.adreno.so
+vendor/lib64/egl/eglSubDriverAndroid.so
+vendor/lib64/egl/libEGL_adreno.so
+vendor/lib64/egl/libGLESv1_CM_adreno.so
+vendor/lib64/egl/libGLESv2_adreno.so
+vendor/lib64/egl/libq3dtools_adreno.so
+vendor/lib64/egl/libq3dtools_esx.so
 vendor/lib64/libGPTEE_vendor.so
 vendor/lib64/libGPreqcancel_svc.so
 vendor/lib64/libQSEEComAPI.so
@@ -1304,6 +1388,7 @@ vendor/lib64/vendor.qti.hardware.qccvndhal@1.0.so
 vendor/lib64/vendor.qti.hardware.qconfig@1.0.so
 vendor/lib64/vendor.qti.hardware.qdutils_disp@1.0.so
 vendor/lib64/vendor.qti.hardware.qseecom@1.0.so
+vendor/lib64/libdrmfs.so
 vendor/lib64/vendor.qti.hardware.qteeconnector@1.0.so
 vendor/lib64/vendor.qti.hardware.radio.am@1.0.so
 vendor/lib64/vendor.qti.hardware.radio.atcmdfwd@1.0.so

@@ -1,0 +1,12 @@
+# Reference copy of the bring-up override applied under
+# vendor/asus/anakin/proprietary/vendor/etc/init/
+# (proprietary files are root-owned; this is the source of truth in git).
+#
+# BRING-UP: QTI keymaster disabled — soft KeyMint replaces it.
+# Re-copy to proprietary path if extract-files overwrites it.
+
+service vendor.keymaster-4-1 /vendor/bin/hw/android.hardware.keymaster@4.1-service-qti
+    class early_hal
+    user system
+    group system drmrpc
+    disabled

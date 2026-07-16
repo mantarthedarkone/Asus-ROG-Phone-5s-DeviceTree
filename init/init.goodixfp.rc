@@ -1,6 +1,10 @@
 #
 # rc file for goodix fingerprint — from stock WW-33.0210.0210.200
 #
+# gf_spi is modprobed on early-boot (init.anakin.modules.rc), so /dev/goodix_fp
+# often appears *after* on fs/post-fs. device-added re-applies perms; without
+# that the node stays crw------- root and the HAL fails with errno 13 (EACCES).
+#
 
 on fs
     chown system root /dev/goodix_fp
@@ -17,6 +21,15 @@ on post-fs-data
     setprop ro.hardware.fp_position front_woh
     setprop ro.hardware.fp_shape round
     setprop persist.sys.fp.navigation 1
+
+# Node is created when gf_spi loads (early-boot modprobe), after on fs.
+on device-added-/dev/goodix_fp
+    chown system root /dev/goodix_fp
+    chmod 0760 /dev/goodix_fp
+
+on boot
+    chown system root /dev/goodix_fp
+    chmod 0760 /dev/goodix_fp
 
 service fp_ver /vendor/bin/sh /vendor/bin/gf_ver.sh
     class core

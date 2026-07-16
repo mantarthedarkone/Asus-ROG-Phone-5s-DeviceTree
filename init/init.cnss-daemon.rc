@@ -1,0 +1,11 @@
+# cnss-daemon service — from stock init.qcom.rc (WW-33.0210.0210.200), path
+# adjusted to /vendor/bin. Handles WLAN QMI (roaming, low-power, shutdown).
+service cnss-daemon /vendor/bin/cnss-daemon -n -l
+    class late_start
+    user system
+    group system inet net_admin wifi
+    capabilities NET_ADMIN
+
+on property:sys.shutdown.requested=*
+    write /sys/kernel/shutdown_wlan/shutdown 1
+    stop cnss-daemon

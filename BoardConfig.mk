@@ -81,6 +81,13 @@ BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 # Display
 SOONG_CONFIG_qtidisplay_udfps := true
 TARGET_SCREEN_DENSITY := 420
+# ROG Phone 5s panel (matches HWC / SurfaceFlinger 1080x2448)
+TARGET_SCREEN_WIDTH := 1080
+TARGET_SCREEN_HEIGHT := 2448
+# Custom IAmTheDarkOne bootanimation (hero logo from iamthedarkone.com).
+# Replaces stock Lineage 3-circles. Rebuild: product/media/bootanimation.zip
+# (does NOT replace the early ASUS ABL/logo splash — that is bootloader).
+TARGET_BOOTANIMATION := $(DEVICE_PATH)/bootanimation/bootanimation.zip
 
 # FSConfig
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
@@ -92,12 +99,16 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 
 DEVICE_MANIFEST_FILE := \
     $(DEVICE_PATH)/hidl/asus_manifest.xml \
-    $(DEVICE_PATH)/hidl/manifest.xml
+    $(DEVICE_PATH)/hidl/manifest.xml \
+    $(DEVICE_PATH)/hidl/qti_hal_manifest.xml \
+    $(DEVICE_PATH)/hidl/radio_manifest.xml
 
 DEVICE_MATRIX_FILE := \
     $(DEVICE_PATH)/hidl/compatibility_matrix.xml
 
-# Kernel
+# Kernel — rolled back to ~2026-07-12 15:44 bring-up cmdline (dump 154426 / #49).
+# No mid-list # comments (breaks Make). memmap uses _DOLLAR_ placeholder for Soong;
+# flash scripts run fix-bootimg-memmap.sh → real $0x9b800000.
 BOARD_KERNEL_CMDLINE := \
     androidboot.console=ttyMSM0 \
     androidboot.hardware=qcom \
@@ -117,7 +128,7 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.selinux=permissive \
     androidboot.first_stage_console=1 \
     ignore_loglevel \
-    initcall_debug \
+    log_buf_len=2M \
     ramoops.mem_address=0x9b800000 \
     ramoops.mem_size=0x400000 \
     ramoops.console_size=0x100000 \
@@ -125,7 +136,10 @@ BOARD_KERNEL_CMDLINE := \
     ramoops.record_size=0x40000 \
     ramoops.ftrace_size=0x40000 \
     ramoops.dump_oops=1 \
-    ramoops.ecc=1
+    ramoops.ecc=1 \
+    initcall_blacklist=hh_ctrl_init,hh_msgq_init,hh_rm_driver_init,hh_dbl_init,hh_irq_lend_init,hh_mem_notifier_init,snt_fst_i2c_init,snt_wake_i2c_init
+
+BOARD_KERNEL_CMDLINE += memmap=0x400000_DOLLAR_0x9b800000
 
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
 

@@ -1,0 +1,15 @@
+# anakin LOS bring-up DEBUG: selective logcat → /dev/kmsg for ramoops.
+# Keep the filter NARROW — verbose *:W flooded console-ramoops and helped
+# trigger "3022 unrecoverable blocks" ECC death around t≈17s.
+# REMOVE once adb works.
+
+service los-klog /system/bin/sh -c "exec logcat -b main,system,crash -v brief keystore2:V KeyMintDevice:I keymint:I vold:I servicemanager:W hwservicemanager:W AndroidRuntime:E libc:E DEBUG:F *:S >> /dev/kmsg 2>&1"
+    class core
+    user root
+    group root system log readproc
+    disabled
+    oneshot
+
+# Start once after logd is up; do not restart on every boot phase (spam).
+on property:ro.crypto.state=*
+    start los-klog

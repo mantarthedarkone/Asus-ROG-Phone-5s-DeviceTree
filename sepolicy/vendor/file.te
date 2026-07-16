@@ -1,0 +1,2 @@
+# ASUS batinfo partition mount point (/batinfo) — stock type name.
+type bat_file, file_type, data_file_type, mlstrustedobject;

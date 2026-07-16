@@ -1,0 +1,2 @@
+# Mount batinfo partition onto /batinfo (matches stock vendor_sepolicy.cil).
+allow init bat_file:dir { create getattr mounton relabelto search setattr };

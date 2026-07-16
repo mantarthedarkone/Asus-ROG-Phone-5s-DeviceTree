@@ -1,0 +1,27 @@
+#
+# Load vendor_dlkm modules listed in modules.load.
+# First-stage init only looks under /lib/modules/<uname-r>/; our modules live
+# flat under /vendor_dlkm/lib/modules/, so touch/etc never probe without this.
+#
+# Touch: focaltech_fts_rog (ROG Phone 5s panel on i2c@990000 / focaltech@38)
+#
+
+on early-boot
+    # Prefer vendor_dlkm path (GKI layout); fall back to /vendor/lib/modules
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules asus_global_var
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules lid
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules lid_2
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules focaltech_fts_rog
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules sx932x
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules sx932x_2nd
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules gf_spi
+    # Ensure Goodix node is usable by fingerprint HAL (system) after modprobe
+    chown system root /dev/goodix_fp
+    chmod 0760 /dev/goodix_fp
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules ms51_phone
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules ms51_backcover
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules hid-aksys
+
+    # Same modules if only present under /vendor/lib/modules
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules asus_global_var
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules focaltech_fts_rog

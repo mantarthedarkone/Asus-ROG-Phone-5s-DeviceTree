@@ -1,5 +1,59 @@
-<!-- WiFi HAL fragment from phone dump; extend with device-specific HALs during bring-up -->
+<!-- WiFi + audio HIDL fragments for anakin bring-up.
+     NOTE: stock manifest_lahaina.xml is installed under /vendor/etc/vintf/
+     (not vintf/manifest/), so it is NOT merged into the device VINTF at
+     runtime. HALs that must register must be listed here (DEVICE_MANIFEST_FILE)
+     or as fragments under vintf/manifest/. -->
 <manifest version="1.0" type="device">
+    <!-- Audio Core — required for AudioService / boot past bootanim.
+         Without this, hwservicemanager rejects IDevicesFactory and
+         android.hardware.audio.service aborts: "Could not register Audio Core API".
+         system_server then hangs in AudioService.<init> → setLowRamDevice. -->
+    <hal format="hidl">
+        <name>android.hardware.audio</name>
+        <transport>hwbinder</transport>
+        <version>6.0</version>
+        <interface>
+            <name>IDevicesFactory</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@6.0::IDevicesFactory/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.audio.effect</name>
+        <transport>hwbinder</transport>
+        <version>6.0</version>
+        <interface>
+            <name>IEffectsFactory</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@6.0::IEffectsFactory/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.bluetooth.audio</name>
+        <transport>hwbinder</transport>
+        <version>2.0</version>
+        <interface>
+            <name>IBluetoothAudioProvidersFactory</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@2.0::IBluetoothAudioProvidersFactory/default</fqname>
+    </hal>
+
+    <!-- Goodix UDFPS via stock biometrics@2.1-service.
+         Stock puts this only in manifest_lahaina.xml under /vendor/etc/vintf/,
+         which is NOT merged into the device VINTF at runtime — so without this
+         entry, hwservicemanager refuses registration and the HAL aborts. -->
+    <hal format="hidl">
+        <name>android.hardware.biometrics.fingerprint</name>
+        <transport>hwbinder</transport>
+        <version>2.1</version>
+        <interface>
+            <name>IBiometricsFingerprint</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@2.1::IBiometricsFingerprint/default</fqname>
+    </hal>
+
     <hal format="hidl">
         <name>android.hardware.wifi.supplicant</name>
         <transport>hwbinder</transport>

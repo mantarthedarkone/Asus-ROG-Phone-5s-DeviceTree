@@ -1,0 +1,15 @@
+# Soft KeyMint / gatekeeper bring-up helpers.
+# Packages install their own services:
+#   vendor.keymint-default  (early_hal) — android.hardware.security.keymint-service
+#   vendor.gatekeeper-1-0   (hal)       — android.hardware.gatekeeper@1.0-service.software
+# QTI TEE HALs are disabled in their vendor init rc files.
+#
+# Soft gatekeeper is class "hal" by default; nudge it up so lockscreen /
+# credential paths are available before zygote when possible.
+
+on property:hwservicemanager.ready=true
+    start vendor.gatekeeper-1-0
+
+# Marker for log greps / future RPMB re-enable
+on early-init
+    setprop vendor.anakin.soft_keymint 1

@@ -1,0 +1,57 @@
+# Bring-up breadcrumbs → /dev/kmsg (console-ramoops). Short lines only so we
+# don't blow the 1MB console buffer / trigger ramoops ECC death like los-klog flood.
+# REMOVE once adb works.
+
+on early-init
+    write /dev/kmsg "anakin-bc: early-init soft_keymint=${vendor.anakin.soft_keymint}\n"
+
+on init
+    write /dev/kmsg "anakin-bc: init\n"
+
+on late-init
+    write /dev/kmsg "anakin-bc: late-init\n"
+
+on early-fs
+    write /dev/kmsg "anakin-bc: early-fs\n"
+
+on fs
+    write /dev/kmsg "anakin-bc: fs\n"
+
+on post-fs
+    write /dev/kmsg "anakin-bc: post-fs\n"
+
+on post-fs-data
+    write /dev/kmsg "anakin-bc: post-fs-data\n"
+
+on early-boot
+    write /dev/kmsg "anakin-bc: early-boot\n"
+
+on boot
+    write /dev/kmsg "anakin-bc: boot\n"
+
+on property:ro.crypto.state=*
+    write /dev/kmsg "anakin-bc: ro.crypto.state=${ro.crypto.state}\n"
+
+on property:init.svc.vendor.keymint-default=*
+    write /dev/kmsg "anakin-bc: keymint-default=${init.svc.vendor.keymint-default}\n"
+
+on property:init.svc.keystore2=*
+    write /dev/kmsg "anakin-bc: keystore2=${init.svc.keystore2}\n"
+
+on property:init.svc.vendor.qseecomd=*
+    write /dev/kmsg "anakin-bc: qseecomd=${init.svc.vendor.qseecomd}\n"
+
+on property:init.svc.zygote=*
+    write /dev/kmsg "anakin-bc: zygote=${init.svc.zygote}\n"
+
+on property:init.svc.surfaceflinger=*
+    write /dev/kmsg "anakin-bc: surfaceflinger=${init.svc.surfaceflinger}\n"
+
+on property:init.svc.adbd=*
+    write /dev/kmsg "anakin-bc: adbd=${init.svc.adbd}\n"
+
+on property:sys.boot_completed=1
+    write /dev/kmsg "anakin-bc: BOOT_COMPLETED\n"
+
+on property:sys.usb.config=*
+    write /dev/kmsg "anakin-bc: sys.usb.config=${sys.usb.config}\n"

@@ -1,0 +1,44 @@
+#
+# QTI HAL bring-up for anakin (ROG Phone 5s / Lineage 23).
+#
+# 1) capabilityconfigstore: stock impl builds path as
+#      getenv("ANDROID_ROOT") + "/vendor/etc/configstore"
+#    Vendor HALs started by init often have ANDROID_ROOT unset →
+#    "(null)/vendor/etc/configstore". Force ANDROID_ROOT empty so the
+#    path becomes "/vendor/etc/configstore".
+#
+# 2) ifaa / esepowermanager: need healthy QSEE + eSE firmware. qseecomd
+#    RPMB path is still broken on this port → crash loops only. Disable
+#    until TEE is solid. VINTF entries remain for a clean re-enable.
+#
+
+service vendor.capabilityconfigstore /vendor/bin/hw/vendor.qti.hardware.capabilityconfigstore@1.0-service
+    override
+    class hal
+    user system
+    group system
+    setenv ANDROID_ROOT ""
+
+service ifaa-2-0 /vendor/bin/hw/vendor.qti.hardware.ifaa@2.0-service
+    override
+    class hal
+    user system
+    group system
+    disabled
+
+service qti_esepowermanager_service_1_1 /vendor/bin/hw/vendor.qti.esepowermanager@1.1-service
+    override
+    class hal
+    user system
+    group nfc system
+    disabled
+
+on early-boot
+    stop ifaa-2-0
+    stop qti_esepowermanager_service_1_1
+
+on property:init.svc.ifaa-2-0=running
+    stop ifaa-2-0
+
+on property:init.svc.qti_esepowermanager_service_1_1=running
+    stop qti_esepowermanager_service_1_1

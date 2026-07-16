@@ -1,0 +1,3 @@
+# Separate batinfo partition (init.asus.rc). Label must exist for system-as-root
+# packaging: root/batinfo is merged into system.img and labeled by e2fsdroid.
+/batinfo(/.*)?    u:object_r:bat_file:s0

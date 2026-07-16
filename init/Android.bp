@@ -1,0 +1,13 @@
+//
+// Copyright (C) 2021-2024 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Late-boot /vendor/etc/fstab.default. First-stage copy lives in vendor_boot
+// via PRODUCT_COPY_FILES → TARGET_COPY_OUT_VENDOR_RAMDISK/first_stage_ramdisk/.
+prebuilt_etc {
+    name: "fstab.default",
+    src: "fstab.default",
+    vendor: true,
+}

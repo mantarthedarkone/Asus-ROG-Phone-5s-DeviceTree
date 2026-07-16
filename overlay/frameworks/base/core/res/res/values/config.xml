@@ -5,6 +5,16 @@
     SPDX-License-Identifier: Apache-2.0
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Register the fingerprint sensor with BiometricService.
+         Format: id:modality:strength — 0:2:15 = sensor 0, FINGERPRINT (2),
+         STRONG (15). Without this FingerprintService logs "No sensors found"
+         and ignores the registered fingerprint@2.1 HAL entirely
+         (2026-07-15 diagnosis: HAL registered fine when started manually,
+         framework never picked it up). -->
+    <string-array name="config_biometric_sensors" translatable="false">
+        <item>0:2:15</item>
+    </string-array>
+
     <!-- The Goodix under-display fingerprint sensor is a UDFPS device.
          These values MUST match the physical sensor location for the
          FOD circle to align. The x/y/radius below are the ROG Phone 5/5s
