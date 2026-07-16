@@ -1,39 +1,19 @@
-# Goodix under-display fingerprint (/dev/goodix_fp) for anakin (ROG Phone 5s).
-# Live diagnosis 2026-07-16:
-#   scontext=hal_fingerprint_default  tcontext=device  (generic)
-#   avc: denied { read write open ioctl } on /dev/goodix_fp
-#   avc: denied { read write open } on /dev/qseecom (tee_device)
-# SELinux was permissive so denials did not block; still fix for enforcing
-# and so the node is not a raw "device" type.
-
+# Goodix UDFPS (/dev/goodix_fp)
 type goodix_fp_device, dev_type;
 
-# Character device access
 allow hal_fingerprint_default goodix_fp_device:chr_file rw_file_perms;
-
-# TEE / QSEECOM for goodixfp64 TA
 allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
-
-# Firmware (goodixfp*.mdt / .b0*)
 r_dir_file(hal_fingerprint_default, firmware_file)
 
-# Persist cali via /vendor/factory -> /mnt/vendor/persist
-# (persist_file / mnt_vendor_file labels vary by tree; allow both common ones)
 allow hal_fingerprint_default mnt_vendor_file:dir r_dir_perms;
 allow hal_fingerprint_default mnt_vendor_file:file r_file_perms;
 allow hal_fingerprint_default persist_file:dir r_dir_perms;
 allow hal_fingerprint_default persist_file:file r_file_perms;
 
-# /data/vendor/goodix and DE fpdata
 allow hal_fingerprint_default vendor_data_file:dir create_dir_perms;
 allow hal_fingerprint_default vendor_data_file:file create_file_perms;
 
-# Ion often used by optical UDFPS
 allow hal_fingerprint_default ion_device:chr_file rw_file_perms;
-
-# uhid for navigation gestures via FP
 allow hal_fingerprint_default uhid_device:chr_file rw_file_perms;
-
-# Sysfs for goodix class
 allow hal_fingerprint_default sysfs:dir r_dir_perms;
 allow hal_fingerprint_default sysfs:file rw_file_perms;

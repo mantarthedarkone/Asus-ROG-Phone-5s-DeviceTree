@@ -64,29 +64,20 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth/include
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := lahaina
 
-# DTB — stock lahaina multi-DTB only. The kernel tree was packing ~59 upstream
-# arm64 DTBs (Pine64/Hikey/…) into vendor_boot; ABL then selects idx 0 and
-# rejects the image → instant fastboot. Use stock DTBs until anakin DTBs build.
+# Temporary: stock multi-DTB (kernel-built set includes non-lahaina boards; ABL rejects).
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
-# Stock ABL (Post-CS10) only accepts boot/vendor_boot header v3. Header v4
-# (recovery ramdisk table) is rejected immediately back to fastboot.
+# Stock ABL accepts header v3 only.
 BOARD_BOOT_HEADER_VERSION := 3
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-# DTBO
-# BOARD_KERNEL_SEPARATED_DTBO := true  (using prebuilt stock dtbo)
 BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 
 # Display
 SOONG_CONFIG_qtidisplay_udfps := true
 TARGET_SCREEN_DENSITY := 420
-# ROG Phone 5s panel (matches HWC / SurfaceFlinger 1080x2448)
 TARGET_SCREEN_WIDTH := 1080
 TARGET_SCREEN_HEIGHT := 2448
-# Custom IAmTheDarkOne bootanimation (hero logo from iamthedarkone.com).
-# Replaces stock Lineage 3-circles. Rebuild: product/media/bootanimation.zip
-# (does NOT replace the early ASUS ABL/logo splash — that is bootloader).
 TARGET_BOOTANIMATION := $(DEVICE_PATH)/bootanimation/bootanimation.zip
 
 # FSConfig
@@ -106,15 +97,8 @@ DEVICE_MANIFEST_FILE := \
 DEVICE_MATRIX_FILE := \
     $(DEVICE_PATH)/hidl/compatibility_matrix.xml
 
-# Kernel — rolled back to ~2026-07-12 15:44 bring-up cmdline (dump 154426 / #49).
-# No mid-list # comments (breaks Make). memmap uses _DOLLAR_ placeholder for Soong;
-# flash scripts run fix-bootimg-memmap.sh → real $0x9b800000.
-#
-# androidboot.mode=normal: stock ABL only injects androidboot.mode when a BCB
-# command is pending; otherwise ro.boot.mode stays "unknown". qcril / DMS
-# power-on can treat non-normal boot as FTM-ish and reject
-# DMS_SET_OPERATING_MODE (0x34 DEVICE_NOT_READY / 0x3C INVALID_TRANSITION)
-# while the modem subsystem is already ONLINE. Force normal for LOS boots.
+# memmap uses _DOLLAR_ placeholder for Soong; fix-bootimg-memmap.sh restores $ at flash.
+# androidboot.mode=normal: avoid FTM-ish modem path when ro.boot.mode would be unknown.
 BOARD_KERNEL_CMDLINE := \
     androidboot.console=ttyMSM0 \
     androidboot.hardware=qcom \
@@ -159,8 +143,6 @@ BOARD_RAMDISK_USE_LZ4 := true
 
 BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
-# IAmTheDarkOne QGKI kernel (lahaina + ZS673KS/anakin) — modular vendor_dlkm
-# Defconfig LOCALVERSION=-IAmTheDarkOne-qgki; monothlic NH uses -IAmTheDarkOne
 TARGET_KERNEL_CONFIG := anakin_qgki_defconfig
 TARGET_KERNEL_SOURCE := kernel/asus/sm8350
 TARGET_KERNEL_NO_GCC := true
@@ -272,21 +254,12 @@ WIFI_HIDL_FEATURE_AWARE := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
-# Magisk FS caps + preinit device (sda22 observed by Magisk 30.7 boot_patch
-# on this handset). Preinit is required if ANAKIN_MAGISK_INIT=true packages
-# magiskinit; safe to set always so vendor/magisk/Android.mk does not error.
-include vendor/magisk/BoardConfigMagisk.mk
+# Optional Magisk board bits (only if tree present; used by optional extras).
+-include vendor/magisk/BoardConfigMagisk.mk
 BOARD_MAGISK_PREINIT_DEVICE := sda22
 
-# Inherit from the proprietary version
 -include vendor/asus/anakin/BoardConfigVendor.mk
 
-# --- Bring-up: A13 vendor codec2/QTI blobs are built against the A13 libcodec2_vndk
-# ABI and trip check_elf_file's unresolved-symbol / VNDK checks against A16 platform
-# libs, though they resolve at runtime inside the vendor codec2 namespace. Skip the
-# prebuilt ELF check during bring-up.
+# A13 codec2 prebuilts vs A16 VNDK symbol checks; resolve at runtime in vendor ns.
 BUILD_BROKEN_PREBUILT_ELF_FILES := true
-
-# Stock vendor blob build.prop and the build system both set ro.board.platform/model
-# (identical values). Allow the duplicate instead of erroring.
 BUILD_BROKEN_DUP_SYSPROP := true

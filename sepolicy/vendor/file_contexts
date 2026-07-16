@@ -2,5 +2,4 @@
 # packaging: root/batinfo is merged into system.img and labeled by e2fsdroid.
 /batinfo(/.*)?    u:object_r:bat_file:s0
 
-# Goodix UDFPS node (was u:object_r:device:s0 → AVC denials for fps_hal)
 /dev/goodix_fp    u:object_r:goodix_fp_device:s0

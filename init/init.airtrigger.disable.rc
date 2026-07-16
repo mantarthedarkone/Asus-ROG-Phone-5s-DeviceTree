@@ -1,8 +1,4 @@
-#
-# Temporary bring-up: keep Air Triggers HAL from racing a blacklisted EDGE
-# sensor (snt8100fsr). Remove once grip I2C / firmware path is healthy.
-#
-
+# Disable until snt8100fsr grip sensor is ready.
 on early-boot
     stop airtrigger-hal-1-2
 
