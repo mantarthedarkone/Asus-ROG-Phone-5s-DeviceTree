@@ -41,4 +41,8 @@
 
     <!-- Devices with a notch: none on anakin -->
     <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+
+    <!-- AOSP default is false; phones must overlay true or both 3-button and
+         gesture nav never attach (hasNavigationBar=false, EdgeBack mIsAttached=false). -->
+    <bool name="config_showNavigationBar">true</bool>
 </resources>

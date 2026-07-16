@@ -109,9 +109,16 @@ DEVICE_MATRIX_FILE := \
 # Kernel — rolled back to ~2026-07-12 15:44 bring-up cmdline (dump 154426 / #49).
 # No mid-list # comments (breaks Make). memmap uses _DOLLAR_ placeholder for Soong;
 # flash scripts run fix-bootimg-memmap.sh → real $0x9b800000.
+#
+# androidboot.mode=normal: stock ABL only injects androidboot.mode when a BCB
+# command is pending; otherwise ro.boot.mode stays "unknown". qcril / DMS
+# power-on can treat non-normal boot as FTM-ish and reject
+# DMS_SET_OPERATING_MODE (0x34 DEVICE_NOT_READY / 0x3C INVALID_TRANSITION)
+# while the modem subsystem is already ONLINE. Force normal for LOS boots.
 BOARD_KERNEL_CMDLINE := \
     androidboot.console=ttyMSM0 \
     androidboot.hardware=qcom \
+    androidboot.mode=normal \
     androidboot.memcg=1 \
     androidboot.usbcontroller=a600000.dwc3 \
     cgroup.memory=nokmem,nosocket \
@@ -176,15 +183,24 @@ BOARD_DTBOIMG_PARTITION_SIZE := 0x1800000
 BOARD_FLASH_BLOCK_SIZE := 131072
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
 
+# GApps: default baked MindTheGapps (see lineage_anakin.mk ANAKIN_BUILD_GAPPS).
+# WITH_GMS must be set here (BoardConfig parse time), not only in the product
+# makefile, so reserved-size selection is correct.
+ANAKIN_BUILD_GAPPS ?= true
+ifeq ($(ANAKIN_BUILD_GAPPS),true)
+WITH_GMS := true
+endif
+
 ifneq ($(PRODUCT_RO_FILE_SYSTEM),erofs)
 ifneq ($(WITH_GMS),true)
 BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1000000000
 BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 100000000
 BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 100000000
 else
-BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 30720000
-BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 30720000
-BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 30720000
+# GApps content is large; keep a small extra headroom (dynamic partitions).
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 104857600
+BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 52428800
+BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 52428800
 endif
 
 BOARD_VENDORIMAGE_PARTITION_RESERVED_SIZE := 30720000
@@ -255,6 +271,12 @@ CONFIG_OWE := true
 WIFI_HIDL_FEATURE_AWARE := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
+
+# Magisk FS caps + preinit device (sda22 observed by Magisk 30.7 boot_patch
+# on this handset). Preinit is required if ANAKIN_MAGISK_INIT=true packages
+# magiskinit; safe to set always so vendor/magisk/Android.mk does not error.
+include vendor/magisk/BoardConfigMagisk.mk
+BOARD_MAGISK_PREINIT_DEVICE := sda22
 
 # Inherit from the proprietary version
 -include vendor/asus/anakin/BoardConfigVendor.mk

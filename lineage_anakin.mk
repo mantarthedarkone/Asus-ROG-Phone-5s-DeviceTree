@@ -18,6 +18,14 @@ $(call inherit-product, device/asus/anakin/device.mk)
 # Inherit from the Lineage configuration.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
+# MindTheGapps 16 (arm64) — baked into product/system_ext.
+# Files live in vendor/mindthegapps (extract-from-zip.sh to refresh).
+# Disable: ANAKIN_BUILD_GAPPS=false m …
+ANAKIN_BUILD_GAPPS ?= true
+ifeq ($(ANAKIN_BUILD_GAPPS),true)
+$(call inherit-product-if-exists, vendor/mindthegapps/mindthegapps.mk)
+endif
+
 PRODUCT_BRAND := asus
 PRODUCT_DEVICE := anakin
 PRODUCT_MANUFACTURER := asus
@@ -28,7 +36,6 @@ PRODUCT_NAME := lineage_anakin
 TARGET_UNOFFICIAL_BUILD_ID := IAmTheDarkOne
 
 PRODUCT_GMS_CLIENTID_BASE := android-asus
-
 PRODUCT_SYSTEM_DEVICE := ASUS_I005D
 PRODUCT_SYSTEM_NAME := WW_I005D
 
@@ -41,3 +48,8 @@ PRODUCT_BUILD_PROP_OVERRIDES := \
 # Matches the last stock WW firmware for ROG Phone 5/5s (Android 13).
 # Update the build number if you extract blobs from a different release.
 BUILD_FINGERPRINT := asus/WW_I005D/ASUS_I005_1:13/TKQ1.220807.001/33.0210.0210.200-0:user/release-keys
+
+# KernelSU Manager + busybox (vendor/kernelsu). Root is CONFIG_KSU=y in the
+# QGKI kernel — Magisk boot-patch does not work on this 2SI / force_normal_boot
+# path. Magisk tree kept for busybox Soong module only (not packaged as app).
+$(call inherit-product-if-exists, vendor/kernelsu/kernelsu.mk)

@@ -1,5 +1,11 @@
+# Goodix UDFPS — stock path + interface so lazy/hwservicemanager can find it.
+# 2026-07-16: without the interface line, ctl.interface_start fails with
+# PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20) after the service crash-loops.
 service vendor.fps_hal /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+    # "class hal" races /data; late_start waits for data mounted (stock comment).
     class late_start
     user system
-    group system input uhid
+    # drmrpc: /dev/qseecom is system:drmrpc — needed for goodixfp64 TA
+    group system input uhid drmrpc
+    interface android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint default
     writepid /dev/cpuset/big-aff/tasks

@@ -177,9 +177,23 @@ PRODUCT_COPY_FILES += \
 # wlan_mac.bin: qcacld request_firmware("wlan/qca_cld/wlan/wlan_mac.bin").
 # Symlinks to /vendor/factory are NOT followed → "NV MAC not provisioned" →
 # default multicast MAC → hdd_open_adapter fails → no wlan0. Ship a real file.
+#
+# Stock p2p/overlay confs + vendor_cmd. Do NOT PRODUCT_COPY:
+#   - wpa_supplicant.conf  (qcwcn Soong module already installs it)
+#   - android.hardware.wifi.supplicant-service.rc  (AOSP wpa Soong installs it)
+# Both cause kati "overriding commands for target".
+#
+# init.anakin.wifi.rc: starts oneshot wpa_supplicant when wifi HAL/driver
+# are up (AOSP rc is disabled+oneshot; lazy interface start is unreliable).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan/wlan_mac.bin \
-    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan_mac.bin
+    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan_mac.bin \
+    $(LOCAL_PATH)/init/init.anakin.wifi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.wifi.rc \
+    vendor/asus/anakin/proprietary/vendor/etc/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
+    vendor/asus/anakin/proprietary/vendor/etc/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
+    vendor/asus/anakin/proprietary/vendor/etc/wifi/vendor_cmd.xml:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/vendor_cmd.xml \
+    vendor/asus/anakin/proprietary/vendor/etc/wifi/icm.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/icm.conf \
+    vendor/asus/anakin/proprietary/vendor/etc/wifi/fstman.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/fstman.ini
 
 PRODUCT_PACKAGES += \
     cnss-daemon \
@@ -205,6 +219,13 @@ PRODUCT_PACKAGES += \
     libnlnetmgr \
     libnetmgr_common \
     libcneapiclient
+
+# ASUS factory scripts: set multisim from /vendor/factory/SIMCODE and
+# default_network from /vendor/factory/COUNTRY. Stock init.qcom.rc starts
+# vendor.simcode / vendor.country but the scripts were never packaged.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/bin/parse.simcode.sh:$(TARGET_COPY_OUT_VENDOR)/bin/parse.simcode.sh \
+    $(LOCAL_PATH)/rootdir/bin/country.sh:$(TARGET_COPY_OUT_VENDOR)/bin/country.sh
 
 PRODUCT_COPY_FILES += \
     vendor/asus/anakin/proprietary/vendor/etc/seccomp_policy/qcrilnr@2.0.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/qcrilnr@2.0.policy \
@@ -241,8 +262,12 @@ PRODUCT_COPY_FILES += \
 # VINTF: android.hardware.biometrics.fingerprint@2.1 is in hidl/manifest.xml.
 # Node perms: init.goodixfp.rc device-added + init.anakin.modules.rc after gf_spi.
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
+    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml \
+    $(LOCAL_PATH)/init/android.hardware.biometrics.fingerprint@2.1-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.biometrics.fingerprint@2.1-service.rc
 
+# Stock Goodix binary (prefer:true in vendor Android.bp). AOSP module of the
+# same name is suppressed, so its init_rc never lands — copy ours above or
+# vendor.fps_hal never starts → setup shows no fingerprint.
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint@2.1-service
 
@@ -430,24 +455,32 @@ PRODUCT_SHIPPING_API_LEVEL := 30
 # enforcement; full manifest/compat-matrix VINTF checks still run.
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
-# --- Bring-up debug: force adb + verbose logd.
-# IMPORTANT: lunch lineage_anakin-userdebug (NOT -user). Kernel cmdline on the
-# last dump was buildvariant=user — user images keep adbd off by default.
-# These props help userdebug/eng and also try to force adb on user builds.
-# Remove once the ROM boots cleanly.
+# --- Root / debug (IAmTheDarkOne bring-up + Magisk / NetHunter)
+# Always lunch lineage_anakin-userdebug (or eng). These props keep adbd rootable
+# and make the image clearly a debug/root-capable build.
+# Magisk app + busybox come from vendor/magisk/magisk.mk (lineage_anakin.mk).
 PRODUCT_PROPERTY_OVERRIDES += \
+    ro.secure=0 \
+    ro.adb.secure=0 \
+    ro.debuggable=1 \
+    persist.sys.usb.config=adb \
+    sys.usb.config=adb \
+    persist.vendor.usb.config=adb \
     ro.logd.kernel=true \
     persist.logd.size=4M \
     persist.log.tag=I \
-    ro.adb.secure=0 \
-    persist.sys.usb.config=adb \
-    sys.usb.config=adb \
-    persist.vendor.usb.config=adb
+    service.adb.root=1 \
+    ro.hardware.fingerprint=goodixfp \
+    persist.sys.fp.navigation=1
 
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+    ro.secure=0 \
     ro.adb.secure=0 \
+    ro.debuggable=1 \
     persist.sys.usb.config=adb \
-    sys.usb.config=adb
+    sys.usb.config=adb \
+    service.adb.root=1 \
+    ro.hardware.fingerprint=goodixfp
 
 # Touch
 PRODUCT_PACKAGES += \
