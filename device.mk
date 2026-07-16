@@ -166,11 +166,22 @@ PRODUCT_COPY_FILES += \
 # populate the function table the stock HAL expects → CHECK abort on
 # configureChip. Live test: stock libwifi-hal.so → wlan.driver.status=ok.
 # wpa_supplicant: use AOSP source (stock blob needs removed OpenSSL sk_dup).
+# Wi-Fi: only the stock libwifi-hal prebuilt is force-installed (it carries the
+# vendor function table the stock wifi@1.0-service needs; the qcwcn-built one
+# leaves wifi_initialize unset -> CHECK abort on configureChip). It installs as
+# a shared_libs dep of the wifi@1.0-service prebuilt, so it isn't named here.
+# libwifi-hal-qcom / -ctrl / libcld80211 come from qcwcn SOURCE (their names
+# collide with prebuilts across namespaces -> kati "already defined"; see the
+# note in vendor/asus/anakin/Android.bp).
+#
+# wlan_mac.bin: qcacld request_firmware("wlan/qca_cld/wlan/wlan_mac.bin").
+# Symlinks to /vendor/factory are NOT followed → "NV MAC not provisioned" →
+# default multicast MAC → hdd_open_adapter fails → no wlan0. Ship a real file.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan/wlan_mac.bin \
+    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan_mac.bin
+
 PRODUCT_PACKAGES += \
-    libwifi-hal \
-    libwifi-hal-qcom \
-    libwifi-hal-ctrl \
-    libcld80211 \
     cnss-daemon \
     wpa_supplicant \
     hostapd
