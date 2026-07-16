@@ -43,9 +43,9 @@ mkframe() {
     \( "$WORKDIR/logo_scaled.png" -alpha set -channel A -evaluate multiply "$alpha" +channel \) \
     -gravity center -compose over -composite \
     -font DejaVu-Sans-Bold -pointsize 36 -fill '#c3c9ce' \
-    -gravity south -annotate +0+180 'iamthedarkone' \
+    -gravity south -annotate +0+180 'IAmTheDarkOne' \
     -font DejaVu-Sans -pointsize 22 -fill '#818a91' \
-    -annotate +0+130 'Security Research  ·  anakin' \
+    -annotate +0+130 'Hope is not a security strategy.' \
     -depth 8 -type TrueColor \
     "$out"
 }
