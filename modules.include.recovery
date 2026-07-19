@@ -1,3 +1,6 @@
+# Packed into vendor_boot (BOOT_KERNEL_MODULES) + recovery load list.
+# Must match .ko files produced by the current defconfig.
+
 asus_global_var.ko
 focaltech_fts_rog.ko
 sx932x.ko

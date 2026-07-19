@@ -1,0 +1,13 @@
+# Leave modem FACTORY_TEST_MODE after boot (userdebug bring-up).
+# Direct FTM→ONLINE is QMI_ERR_INVALID_TRANSITION; tool does FTM→OFFLINE
+# then attempts ONLINE. Even OFFLINE is better than FTM (RADIO_POWER no longer
+# fails with INVALID_STATE).
+service vendor.dms_leave_ftm /vendor/bin/dms_set_online online
+    class late_start
+    user root
+    group root radio system
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor.dms_leave_ftm

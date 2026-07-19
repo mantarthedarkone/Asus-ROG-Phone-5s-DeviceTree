@@ -1,3 +1,8 @@
+# vendor_dlkm auto-load list (BOARD_VENDOR_KERNEL_MODULES_LOAD).
+# Only names that actually build as .ko for the current defconfig.
+# GPU/USB/SOUND/platform stay =y in anakin_qgki_defconfig — do not list them.
+# Audio techpack + camera.ko are shipped but not auto-loaded here (ADSP race).
+
 asus_global_var.ko
 lid.ko
 lid_2.ko

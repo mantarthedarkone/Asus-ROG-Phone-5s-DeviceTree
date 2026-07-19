@@ -1,0 +1,20 @@
+// Debug/bring-up helper: force QMI DMS operating mode (exit FTM).
+// Not for production user builds long-term; ship on userdebug for anakin.
+
+cc_binary {
+    name: "dms_set_online",
+    srcs: ["dms_set_online.c"],
+    shared_libs: [
+        "liblog",
+        "libcutils",
+        "libdl",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+    vendor: true,
+    // Radio needs /dev/socket access; run as root or radio in practice.
+    owner: "asus",
+}

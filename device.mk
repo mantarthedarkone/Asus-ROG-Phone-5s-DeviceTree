@@ -135,6 +135,41 @@ PRODUCT_COPY_FILES += \
     $(ANAKIN_ADSP_PROP)/etc/seccomp_policy/codec2.vendor.base-arm.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/codec2.vendor.base-arm.policy \
     $(ANAKIN_ADSP_PROP)/etc/seccomp_policy/codec2.vendor.ext-arm.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/codec2.vendor.ext-arm.policy
 
+
+# Audio DSP calibration data + QTI HW codec configs (2026-07-19 audio/video fix)
+PRODUCT_COPY_FILES += \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/adsp_avs_config.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/adsp_avs_config.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Bluetooth_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Bluetooth_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_General_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_General_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Global_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Global_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Handset_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Handset_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Hdmi_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Hdmi_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Headset_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Headset_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_Speaker_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_Speaker_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/ZS673KS/ZS673KS_workspaceFile.qwsp:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/ZS673KS/ZS673KS_workspaceFile.qwsp \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Bluetooth_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Bluetooth_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_General_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_General_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Global_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Global_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Handset_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Handset_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Hdmi_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Hdmi_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Headset_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Headset_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_Speaker_cal.acdb:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_Speaker_cal.acdb \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/MTP/MTP_workspaceFile.qwsp:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/MTP/MTP_workspaceFile.qwsp \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/nn_vad_models/fai_3.0.0_0.0_eai_1.00.pmd:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/nn_vad_models/fai_3.0.0_0.0_eai_1.00.pmd \
+    $(ANAKIN_ADSP_PROP)/etc/acdbdata/nn_vad_models/fai__3.0.0_0.0__eai_1.10.pmd:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/nn_vad_models/fai__3.0.0_0.0__eai_1.10.pmd \
+    $(ANAKIN_ADSP_PROP)/etc/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
+    $(ANAKIN_ADSP_PROP)/etc/media_codecs_lahaina.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_lahaina.xml \
+    $(ANAKIN_ADSP_PROP)/etc/media_codecs_performance_lahaina.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance_lahaina.xml \
+    $(ANAKIN_ADSP_PROP)/etc/media_codecs_c2.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_c2.xml
+
+# ACDB loader stack (Soong prebuilts in vendor Android.bp)
+PRODUCT_PACKAGES += \
+    libacdbloader \
+    libaudcal \
+    libacdb-fts \
+    libacdbrtac \
+    libadiertac
+
 # Wi-Fi: stock libwifi-hal + AOSP wpa_supplicant; real wlan_mac.bin (not factory symlink).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan/wlan_mac.bin \
@@ -197,10 +232,10 @@ PRODUCT_COPY_FILES += \
     vendor/asus/anakin/proprietary/vendor/etc/qcril_database/upgrade/other/8_version_update_ecc_table.sql:$(TARGET_COPY_OUT_VENDOR)/etc/qcril_database/upgrade/other/8_version_update_ecc_table.sql
 # librmnetctl: opensource (dataservices/rmnetctl) — not proprietary prebuilt.
 
-# Fingerprint (stock Goodix 2.1; custom init_rc — AOSP module prefer suppressed).
+# Fingerprint (stock Goodix 2.1). Do NOT PRODUCT_COPY_FILES the .rc — the
+# vendor prebuilt already installs it via init_rc (duplicate → kati override).
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml \
-    $(LOCAL_PATH)/init/android.hardware.biometrics.fingerprint@2.1-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.biometrics.fingerprint@2.1-service.rc
+    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
 
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint@2.1-service
@@ -214,7 +249,8 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/init.goodixfp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodixfp.rc \
     $(LOCAL_PATH)/init/init.airtrigger.disable.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.airtrigger.disable.rc \
     $(LOCAL_PATH)/init/init.qti-hal-bringup.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.qti-hal-bringup.rc \
-    $(LOCAL_PATH)/init/init.anakin.modules.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.modules.rc
+    $(LOCAL_PATH)/init/init.anakin.modules.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.modules.rc \
+    $(LOCAL_PATH)/vendor_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/vendor_modprobe.sh
 
 PRODUCT_COPY_FILES += \
     $(ANAKIN_ADSP_PROP)/etc/configstore/vpp.configstore.xml:$(TARGET_COPY_OUT_VENDOR)/etc/configstore/vpp.configstore.xml \

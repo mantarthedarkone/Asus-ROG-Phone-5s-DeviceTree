@@ -1,0 +1,9 @@
+# Anakin Goodix fingerprint HAL (stock binary).
+# Unique filename avoids kati dual-install with AOSP
+# android.hardware.biometrics.fingerprint@2.1-service.rc.
+service vendor.fps_hal /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+    class late_start
+    user system
+    group system input uhid drmrpc
+    interface android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint default
+    writepid /dev/cpuset/big-aff/tasks

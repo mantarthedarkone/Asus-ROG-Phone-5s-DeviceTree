@@ -1,27 +1,16 @@
 #
-# Load vendor_dlkm modules listed in modules.load.
-# First-stage init only looks under /lib/modules/<uname-r>/; our modules live
-# flat under /vendor_dlkm/lib/modules/, so touch/etc never probe without this.
+# Module bring-up helpers.
 #
-# Touch: focaltech_fts_rog (ROG Phone 5s panel on i2c@990000 / focaltech@38)
+# init.target.rc already runs /vendor/bin/vendor_modprobe.sh on early-init
+# (loads modules.load). Re-run once vendor_dlkm is up, then fix Goodix node.
 #
 
 on early-boot
-    # Prefer vendor_dlkm path (GKI layout); fall back to /vendor/lib/modules
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules asus_global_var
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules lid
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules lid_2
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules focaltech_fts_rog
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules sx932x
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules sx932x_2nd
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules gf_spi
-    # Ensure Goodix node is usable by fingerprint HAL (system) after modprobe
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/vendor_modprobe.sh
+    # Goodix UDFPS node for fingerprint HAL (system)
     chown system root /dev/goodix_fp
     chmod 0760 /dev/goodix_fp
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules ms51_phone
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules ms51_backcover
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules hid-aksys
 
-    # Same modules if only present under /vendor/lib/modules
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules asus_global_var
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules focaltech_fts_rog
+on post-fs-data
+    chown system root /dev/goodix_fp
+    chmod 0760 /dev/goodix_fp

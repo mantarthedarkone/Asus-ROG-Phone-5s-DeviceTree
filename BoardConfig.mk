@@ -132,9 +132,14 @@ BOARD_KERNEL_CMDLINE := \
 
 BOARD_KERNEL_CMDLINE += memmap=0x400000_DOLLAR_0x9b800000
 
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
+# modules.load may contain comments; strip them for Make lists.
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell grep -vE '^\s*(#|$$)' $(DEVICE_PATH)/modules.load))
+# Early-init vendor_modprobe.sh: ship touch/USB-net essentials in vendor_boot.
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell grep -vE '^\s*(#|$$)' $(DEVICE_PATH)/modules.include.recovery))
 
-TARGET_MODULE_ALIASES += wlan.ko:qca_cld3_wlan.ko
+# wlan.ko is not produced by this kernel tree (CNSS prebuilt path); aliasing it
+# makes `mv` fail with "Needs 2 arguments" during modules_install packaging.
+# TARGET_MODULE_ALIASES += wlan.ko:qca_cld3_wlan.ko
 
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
@@ -216,7 +221,9 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
 BOARD_INCLUDE_RECOVERY_DTBO := true
 BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := false
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := false
-BOOT_KERNEL_MODULES := $(strip $(shell cat $(DEVICE_PATH)/modules.include.recovery))
+BOOT_KERNEL_MODULES := $(strip $(shell grep -vE '^\s*(#|$$)' $(DEVICE_PATH)/modules.include.recovery))
+# lineage kernel.mk packs RECOVERY_KERNEL_MODULES into recovery.img (not BOARD_*).
+RECOVERY_KERNEL_MODULES := $(BOOT_KERNEL_MODULES)
 BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(BOOT_KERNEL_MODULES)
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/init/fstab.default
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
