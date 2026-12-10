@@ -9,10 +9,16 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/asus/anakin/device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-# Optional MindTheGapps (vendor/mindthegapps). Disable: ANAKIN_BUILD_GAPPS=false
+# MindTheGapps (Android 16 = "baklava" branch), synced to vendor/gapps:
+#   git clone --depth 1 -b baklava https://gitlab.com/MindTheGapps/vendor_gapps.git vendor/gapps
+# Disable: ANAKIN_BUILD_GAPPS=false. Fails loudly if enabled but missing (the old
+# inherit-product-if-exists on a non-existent path silently built without GApps).
 ANAKIN_BUILD_GAPPS ?= true
 ifeq ($(ANAKIN_BUILD_GAPPS),true)
-$(call inherit-product-if-exists, vendor/mindthegapps/mindthegapps.mk)
+ifeq ($(wildcard vendor/gapps/arm64/arm64-vendor.mk),)
+$(error ANAKIN_BUILD_GAPPS=true but vendor/gapps is missing; clone MindTheGapps baklava there or set ANAKIN_BUILD_GAPPS=false)
+endif
+$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 endif
 
 # Optional KernelSU app + busybox + debug props. Enable: ANAKIN_BUILD_KSU=true

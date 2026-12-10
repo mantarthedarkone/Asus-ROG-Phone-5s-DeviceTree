@@ -26,7 +26,14 @@
             <name>IAppConnector</name>
             <instance>default</instance>
         </interface>
+        <!-- Stock manifest_lahaina.xml also declares IGPAppConnector; the
+             service registers both and aborts if either is undeclared. -->
+        <interface>
+            <name>IGPAppConnector</name>
+            <instance>default</instance>
+        </interface>
         <fqname>@1.0::IAppConnector/default</fqname>
+        <fqname>@1.0::IGPAppConnector/default</fqname>
     </hal>
 
     <hal format="hidl">

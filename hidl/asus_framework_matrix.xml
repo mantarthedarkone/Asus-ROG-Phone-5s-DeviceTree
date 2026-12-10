@@ -104,4 +104,48 @@
             <instance>default</instance>
         </interface>
     </hal>
+
+    <!-- ASUS IMS general HIDL (stock manifest_lahaina.xml, which is only read
+         when ro.boot.product.vendor.sku=lahaina). Without this entry the
+         service cannot register, segfaults in its destructor and init
+         restarts it every 5 s. -->
+    <hal format="hidl" optional="true">
+        <name>vendor.ims.asusgeneralhidl</name>
+        <version>1.0</version>
+        <interface>
+            <name>IAsusGeneralHIDLE</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- ASUS Wi-Fi RTT util (stock manifest_lahaina.xml, SKU-only). -->
+    <hal format="hidl" optional="true">
+        <name>vendor.asus.wifi.rttutil</name>
+        <version>1.0</version>
+        <interface>
+            <name>IWifiRttUtil</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <!-- NXP PN553 NFC vendor extensions (served by android.hardware.nfc@1.2-service) -->
+    <hal format="hidl" optional="true">
+        <name>vendor.nxp.nxpnfc</name>
+        <transport>hwbinder</transport>
+        <version>2.0</version>
+        <interface>
+            <name>INxpNfc</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
+    <hal format="hidl" optional="true">
+        <name>vendor.nxp.nxpnfclegacy</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>INxpNfcLegacy</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 </compatibility-matrix>

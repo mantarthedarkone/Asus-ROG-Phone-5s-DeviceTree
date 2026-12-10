@@ -21,7 +21,6 @@
 #include <stdint.h>
 #include <dlfcn.h>
 #include <unistd.h>
-#include <cutils/properties.h>
 
 #define QMI_NO_ERR 0
 #define QMI_CLIENT_INSTANCE_ANY 0xffff
@@ -49,34 +48,6 @@ typedef struct {
     char opaque[512];
 } qmi_client_os_params;
 typedef void *qmi_idl_service_object_type;
-
-/*
- * Layouts matching CAF device_management_service_v01.h (enough for encode).
- * Oversize resp buffers so optional TLVs never overflow.
- */
-typedef struct {
-    int32_t result; /* qmi_result_type_v01 */
-    int32_t error;  /* qmi_error_type_v01 */
-} qmi_response_type_v01;
-
-typedef struct {
-    int32_t operating_mode;
-    qmi_response_type_v01 resp;
-    uint8_t offline_reason_valid;
-    uint16_t offline_reason;
-    uint8_t hardware_controlled_mode_valid;
-    uint8_t hardware_controlled_mode;
-    uint8_t pad[64];
-} dms_get_operating_mode_resp_msg_v01;
-
-typedef struct {
-    int32_t operating_mode;
-} dms_set_operating_mode_req_msg_v01;
-
-typedef struct {
-    qmi_response_type_v01 resp;
-    uint8_t pad[64];
-} dms_set_operating_mode_resp_msg_v01;
 
 static void *libqmi_cci;
 static void *libqmiservices;
@@ -148,24 +119,12 @@ static int load_qmi(void) {
 }
 
 static qmi_idl_service_object_type find_dms_object(void) {
-    /* Known CAF: maj=1 min=0x1F (31) tool=6 from device_management_service_v01.h */
-    void *obj = dms_get_service_object_internal_v01(1, 0x1F, 6);
-    printf("try 1,0x1f,6 -> %p\n", obj);
-    if (obj)
-        return obj;
-
-    for (int tool = 0; tool <= 16; tool++) {
-        for (int minor = 0; minor < 256; minor++) {
-            obj = dms_get_service_object_internal_v01(1, minor, tool);
-            if (obj) {
-                printf("DMS IDL object: major=1 minor=%d (0x%x) tool=%d\n",
-                       minor, minor, tool);
-                return obj;
-            }
-        }
-    }
-    fprintf(stderr, "DMS service object scan failed\n");
-    return NULL;
+    /* The decoded layouts below are specific to the captured ASUS 1/0x53/6 ABI.
+     * Do not probe arbitrary versions and interpret them with this layout. */
+    void *obj = dms_get_service_object_internal_v01(1, 0x53, 6);
+    if (!obj)
+        fprintf(stderr, "Unsupported DMS IDL ABI (expected 1/0x53/6)\n");
+    return obj;
 }
 
 static int connect_dms(void) {
@@ -200,21 +159,27 @@ static void hex_dump(const char *tag, const void *p, size_t n) {
  * operating_mode appears at offset 8 (after an 8-byte resp/result block),
  * not at offset 0 like older public headers.
  */
+static int response_ok(const unsigned char *buf, const char *operation) {
+    int32_t result, error;
+    memcpy(&result, buf, sizeof(result));
+    memcpy(&error, buf + 4, sizeof(error));
+    if (result != 0 || error != 0) {
+        fprintf(stderr, "%s rejected: result=%d error=0x%x\n",
+                operation, result, (unsigned)error);
+        return -1;
+    }
+    return 0;
+}
+
 static int decode_mode(const unsigned char *buf) {
-    int32_t a, b, c;
-    memcpy(&a, buf + 0, 4);
-    memcpy(&b, buf + 4, 4);
-    memcpy(&c, buf + 8, 4);
-    printf("GET fields: [0]=%d [4]=%d [8]=%d\n", a, b, c);
-    /* Prefer a value that looks like a known operating mode 0..8. */
-    if (c >= 0 && c <= 8)
-        return c;
-    if (a >= 0 && a <= 8)
-        return a;
-    return c;
+    int32_t mode;
+    memcpy(&mode, buf + 8, sizeof(mode));
+    return mode >= 0 && mode <= 8 ? mode : -1;
 }
 
 static int get_mode(int *out_mode) {
+    if (out_mode)
+        *out_mode = -1;
     unsigned char resp_buf[256];
     memset(resp_buf, 0, sizeof(resp_buf));
 
@@ -226,7 +191,13 @@ static int get_mode(int *out_mode) {
         return -1;
     }
     hex_dump("GET raw", resp_buf, 32);
+    if (response_ok(resp_buf, "GET_OPERATING_MODE") != 0)
+        return -1;
     int mode = decode_mode(resp_buf);
+    if (mode < 0) {
+        fprintf(stderr, "GET_OPERATING_MODE returned an unknown mode\n");
+        return -1;
+    }
     printf("GET_OPERATING_MODE: mode=%d (%s)\n", mode, mode_name(mode));
     if (out_mode)
         *out_mode = mode;
@@ -234,38 +205,22 @@ static int get_mode(int *out_mode) {
 }
 
 static int set_mode(int mode) {
-    unsigned char req_buf[64];
-    unsigned char resp_buf[128];
-    memset(req_buf, 0, sizeof(req_buf));
-    memset(resp_buf, 0, sizeof(resp_buf));
+    /* Captured ASUS IDL 1/0x53/6 request size. Optional fields stay unset. */
+    unsigned char req_buf[16] = {0};
+    unsigned char resp_buf[128] = {0};
     int32_t m = mode;
     memcpy(req_buf, &m, sizeof(m));
 
     printf("SET_OPERATING_MODE -> %d (%s)\n", mode, mode_name(mode));
-    /* ASUS libqmiservices minor 0x53 needs 16-byte C struct for SET. */
-    static const int lens[] = {16, 24, 32, 48, 64, 12, 8, 4};
-    int rc = -1;
-    for (size_t i = 0; i < sizeof(lens) / sizeof(lens[0]); i++) {
-        memset(resp_buf, 0, sizeof(resp_buf));
-        rc = qmi_client_send_msg_sync(
-                client, QMI_DMS_SET_OPERATING_MODE_REQ_V01,
-                req_buf, (unsigned)lens[i], resp_buf, sizeof(resp_buf),
-                DMS_TIMEOUT_MS);
-        printf("  try req_len=%d -> rc=%d\n", lens[i], rc);
-        if (rc == QMI_NO_ERR) {
-            hex_dump("SET raw", resp_buf, 16);
-            return 0;
-        }
+    int rc = qmi_client_send_msg_sync(
+            client, QMI_DMS_SET_OPERATING_MODE_REQ_V01,
+            req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf), DMS_TIMEOUT_MS);
+    if (rc != QMI_NO_ERR) {
+        fprintf(stderr, "SET_OPERATING_MODE transport err %d\n", rc);
+        return -1;
     }
-    fprintf(stderr, "SET_OPERATING_MODE failed all sizes\n");
-    return -1;
-}
-
-static void update_ftm_prop(int mode) {
-    if (mode == OP_FACTORY)
-        property_set("ril.ftm.mode", "1");
-    else
-        property_set("ril.ftm.mode", "0");
+    hex_dump("SET raw", resp_buf, 16);
+    return response_ok(resp_buf, "SET_OPERATING_MODE");
 }
 
 /* Print any printable C-strings found in a QMI decode buffer (IMEI etc.). */
@@ -383,26 +338,30 @@ int main(int argc, char **argv) {
         rc = get_ids();
     } else if (!strcmp(cmd, "get")) {
         rc = get_mode(&mode);
-        if (rc == 0)
-            update_ftm_prop(mode);
     } else if (!strcmp(cmd, "online") || !strcmp(cmd, "default")) {
-        get_mode(&mode);
+        if (get_mode(&mode) != 0) {
+            rc = -1;
+            goto done;
+        }
         /*
          * Direct FTM→ONLINE is rejected with QMI_ERR_INVALID_TRANSITION (0x34).
          * Go FTM → OFFLINE → ONLINE (sometimes LOW_POWER works as intermediate).
          */
         if (mode == OP_FACTORY) {
             printf("Leaving FTM via OFFLINE intermediate...\n");
-            set_mode(OP_OFFLINE);
+            rc = set_mode(OP_OFFLINE);
             sleep(2);
-            get_mode(&mode);
+            if (get_mode(&mode) != 0 || rc != 0 || mode != OP_OFFLINE) {
+                rc = -1;
+                goto done;
+            }
         }
         if (mode != OP_ONLINE) {
             rc = set_mode(OP_ONLINE);
             sleep(2);
             get_mode(&mode);
         }
-        if (mode != OP_ONLINE && mode != OP_FACTORY) {
+        if (mode >= 0 && mode != OP_ONLINE && mode != OP_FACTORY) {
             printf("Retry ONLINE after LOW_POWER...\n");
             set_mode(OP_LOW_POWER);
             sleep(1);
@@ -410,7 +369,7 @@ int main(int argc, char **argv) {
             sleep(2);
             get_mode(&mode);
         }
-        update_ftm_prop(mode);
+        rc = (mode == OP_ONLINE) ? 0 : -1;
         if (mode == OP_ONLINE)
             printf("OK: modem is ONLINE — restart qcril / toggle airplane\n");
         else
@@ -418,16 +377,16 @@ int main(int argc, char **argv) {
                    mode_name(mode), mode);
     } else if (!strcmp(cmd, "offline")) {
         rc = set_mode(OP_OFFLINE);
-        get_mode(&mode);
-        update_ftm_prop(mode);
+        if (get_mode(&mode) != 0 || mode != OP_OFFLINE)
+            rc = -1;
     } else if (!strcmp(cmd, "lowpower")) {
         rc = set_mode(OP_LOW_POWER);
-        get_mode(&mode);
-        update_ftm_prop(mode);
+        if (get_mode(&mode) != 0 || mode != OP_LOW_POWER)
+            rc = -1;
     } else if (!strcmp(cmd, "factory")) {
         rc = set_mode(OP_FACTORY);
-        get_mode(&mode);
-        update_ftm_prop(mode);
+        if (get_mode(&mode) != 0 || mode != OP_FACTORY)
+            rc = -1;
     } else if (!strcmp(cmd, "reset") || !strcmp(cmd, "resetting")) {
         /* DMS_OP_MODE_RESETTING = 4 — modem reboot, often comes back ONLINE */
         get_mode(&mode);
@@ -443,13 +402,14 @@ int main(int argc, char **argv) {
             sleep(2);
             get_mode(&mode);
         }
-        update_ftm_prop(mode);
+        rc = (mode == OP_ONLINE) ? 0 : -1;
         printf("After reset: %s (%d)\n", mode_name(mode), mode);
     } else {
         usage(argv[0]);
         rc = 1;
     }
 
+done:
     if (client)
         qmi_client_release(client);
     return rc == 0 ? 0 : 2;

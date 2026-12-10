@@ -3,3 +3,6 @@
 /batinfo(/.*)?    u:object_r:bat_file:s0
 
 /dev/goodix_fp    u:object_r:goodix_fp_device:s0
+
+# NXP PN553 NFC controller
+/dev/pn553        u:object_r:nfc_device:s0

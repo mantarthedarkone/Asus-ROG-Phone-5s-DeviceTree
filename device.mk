@@ -5,6 +5,13 @@
 #
 
 # Inherit from our proprietary files directory.
+# Goodix fingerprint: OFF. Retested 2026-12-09: the TA loads but
+# delmar_wakeup returns GF_ERROR_SENSOR_NOT_AVAILABLE (stock logs the same on
+# its first wakeup). If the HAL can't register, the framework BiometricScheduler
+# retry loop pins system_server/hwservicemanager and drains the battery
+# (the HAL registers even when its module open fails with -22).
+ANAKIN_FINGERPRINT ?= false
+
 $(call inherit-product, vendor/asus/anakin/anakin-vendor.mk)
 
 # Stock-class heap (avoids system_server OOM with default 16MB growth limit).
@@ -77,6 +84,20 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.vulkan=adreno \
     ro.opengles.version=196610
 
+# Radio defaults (2026-12-09), matching stock vendor:
+# - mobiledata=true: LineageOS otherwise defaults mobile data OFF (no LTE/5G data).
+# - default_network 26 = NR/LTE/... (without it Android allowed only 2G/3G: HSPA).
+# - multisim dsds as a build default: init.class_main.sh only starts
+#   vendor.qcrild2 if persist.radio.multisim.config is already dsds at ~15 s.
+#   On the first boot after a wipe it isn't, so IRadio/slot2 never registers
+#   and com.android.phone ANR-loops at startup (no SIM, no radio).
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.telephony.default_network=26,26 \
+    persist.radio.multisim.config=dsds \
+    persist.vendor.radio.multisim.config=dsds \
+    ro.com.android.mobiledata=true \
+    ro.com.android.dataroaming=false
+
 # Audio
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8350/audio
 
@@ -88,7 +109,6 @@ PRODUCT_PACKAGES += \
     audio.primary.lahaina \
     audio.r_submix.default \
     audio.usb.default \
-    audio_amplifier.lahaina \
     sound_trigger.primary.lahaina
 
 # ADSP/PDR userspace (Soong prebuilts in vendor Android.bp).
@@ -110,9 +130,11 @@ PRODUCT_PACKAGES += \
 # Modem / BT firmware mount points (fstab.default). Without these dirs on the
 # vendor image, init cannot mount modem → /vendor/firmware_mnt missing →
 # pd-mapper PDR fails (servloc rc=21) and many FW loads fail (eseservice.mdt).
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/mountpoints/keep:$(TARGET_COPY_OUT_VENDOR)/firmware_mnt/.keep \
-    $(LOCAL_PATH)/mountpoints/keep:$(TARGET_COPY_OUT_VENDOR)/bt_firmware/.keep
+PRODUCT_PACKAGES += \
+    vendor_firmware_mnt_mountpoint \
+    vendor_bt_firmware_mountpoint \
+    vendor_dsp_mountpoint \
+    anakin_asusfw_mountpoint
 
 # Non-ELF configs only (XML / conf / seccomp text).
 ANAKIN_ADSP_PROP := vendor/asus/anakin/proprietary/vendor
@@ -134,6 +156,15 @@ PRODUCT_COPY_FILES += \
     $(ANAKIN_ADSP_PROP)/etc/bluetooth_qti_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_qti_audio_policy_configuration.xml \
     $(ANAKIN_ADSP_PROP)/etc/seccomp_policy/codec2.vendor.base-arm.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/codec2.vendor.base-arm.policy \
     $(ANAKIN_ADSP_PROP)/etc/seccomp_policy/codec2.vendor.ext-arm.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/codec2.vendor.ext-arm.policy
+
+# The CAF audio HAL reads its configs from /vendor/etc/audio/sku_<sku>/ when
+# ro.boot.product.vendor.sku is set (init.qti.qcv.sh sets it to "lahaina").
+# Without these the HAL fails "Failed to open mixer_paths.xml", the primary
+# module never loads and AudioPolicyManager is null: no sound (2026-12-09).
+ANAKIN_AUDIO_SKU_DIR := $(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_lahaina
+PRODUCT_COPY_FILES += \
+    $(foreach f,mixer_paths.xml audio_platform_info.xml audio_platform_info_intcodec.xml sound_trigger_mixer_paths.xml sound_trigger_platform_info.xml,\
+        $(ANAKIN_ADSP_PROP)/etc/$(f):$(ANAKIN_AUDIO_SKU_DIR)/$(f))
 
 
 # Audio DSP calibration data + QTI HW codec configs (2026-07-19 audio/video fix)
@@ -184,9 +215,21 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     cnss-daemon \
     wpa_supplicant \
+    wpa_supplicant.conf \
     hostapd
 
+# wpa_supplicant.conf is the template wpa_supplicant copies into
+# /data/vendor/wifi/wpa/ on first use. Without it, Wi-Fi never turns on after a
+# data wipe ("Conf file does not exist"); old installs only worked because the
+# copy already existed in /data (2026-12-09).
+
 # RIL (Soong prebuilts in vendor Android.bp)
+# Preserve the previously tested leave-FTM workaround in rebuilt images.
+# This does not solve the separate OFFLINE -> ONLINE failure.
+PRODUCT_PACKAGES += dms_set_online
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/init/init.anakin.dms_leave_ftm.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.dms_leave_ftm.rc
+
 PRODUCT_PACKAGES += \
     rmt_storage \
     tftp_server \
@@ -234,11 +277,16 @@ PRODUCT_COPY_FILES += \
 
 # Fingerprint (stock Goodix 2.1). Do NOT PRODUCT_COPY_FILES the .rc — the
 # vendor prebuilt already installs it via init_rc (duplicate → kati override).
+ifeq ($(ANAKIN_FINGERPRINT),true)
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
+    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml \
+    $(LOCAL_PATH)/init/init.goodixfp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodixfp.rc
 
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint@2.1-service
+
+DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-fingerprint
+endif
 
 # fstab in vendor_ramdisk (first-stage needs it before /vendor is mounted).
 PRODUCT_COPY_FILES += \
@@ -246,7 +294,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/fstab.default:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default \
     $(LOCAL_PATH)/init/fstab.default:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.emmc \
     $(LOCAL_PATH)/init/init.cnss-daemon.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.cnss-daemon.rc \
-    $(LOCAL_PATH)/init/init.goodixfp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodixfp.rc \
     $(LOCAL_PATH)/init/init.airtrigger.disable.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.airtrigger.disable.rc \
     $(LOCAL_PATH)/init/init.qti-hal-bringup.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.qti-hal-bringup.rc \
     $(LOCAL_PATH)/init/init.anakin.modules.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.modules.rc \
@@ -270,6 +317,19 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     qseecomd \
     libdrmfs
+
+# Radio stage: qseecomd's dlopen()ed listener libs (it exited 255 without
+# librpmb.so). Stock starts qseecomd at init; see vendor .../qseecomd.rc.
+PRODUCT_PACKAGES += \
+    anakin_librpmb anakin_libssd anakin_libspl anakin_libqisl \
+    anakin_libops anakin_libdrmtime anakin_libGPreqcancel
+
+# Radio stage: ssgtzd's TA list (loads the tzsc/qwes secure-channel TAs the
+# modem talks to; without it ssgtzd loads nothing) + the ssgqmigd gateway.
+PRODUCT_PACKAGES += anakin_ssgqmigd
+PRODUCT_COPY_FILES += \
+    vendor/asus/anakin/proprietary/vendor/etc/ssg/ta_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/ssg/ta_config.json \
+    vendor/asus/anakin/proprietary/vendor/etc/ssg/tz_whitelist.json:$(TARGET_COPY_OUT_VENDOR)/etc/ssg/tz_whitelist.json
 
 # Soft KeyMint/gatekeeper until qseecomd/RPMB + QTI keymaster work.
 PRODUCT_PACKAGES += \
@@ -303,27 +363,20 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
 
-PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay@2.0-service-sdm \
-    vendor.lineage.livedisplay@2.0-service.anakin
-
-# Fastcharge
-PRODUCT_PACKAGES += \
-    vendor.lineage.fastcharge@1.0-service.anakin
+# LiveDisplay / FastCharge / Touch / Vibrator / sensors.anakin / audio_amplifier:
+# no sources exist in the recovered trees. Earlier builds used
+# ALLOW_MISSING_DEPENDENCIES=true, which silently skipped them, so shipped
+# images never contained them. Re-add only together with their sources.
 
 # Health
 PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
     android.hardware.health-service.qti_recovery
 
-# Init
+# Init (init.asus.rc / init.asus.usb.rc / init.target.rc ship as stock blobs
+# via PRODUCT_COPY_FILES in anakin-vendor.mk)
 PRODUCT_PACKAGES += \
-    fstab.default \
-    init.asus.rc \
-    init.asus.recovery.rc \
-    init.asus.usb.rc \
-    init.anakin.rc \
-    init.target.rc
+    fstab.default
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/ueventd.anakin.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
@@ -339,8 +392,15 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_telephony.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_telephony.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml
 
-# NFC (NXP vendor makefile not wired for 23.2 yet)
+# NFC: stock NXP PN553 HAL (android.hardware.nfc@1.2-service, which also
+# registers vendor.nxp.nxpnfc@2.0 + nxpnfclegacy@1.0; VINTF entries come from
+# manifest_lahaina.xml). The binary + libs were already in the image; stage 3
+# (2026-12-09) adds its rc and the NXP configs.
 PRODUCT_COPY_FILES += \
+    vendor/asus/anakin/proprietary/vendor/etc/init/android.hardware.nfc@1.2-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.nfc@1.2-service.anakin.rc \
+    vendor/asus/anakin/proprietary/vendor/etc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf \
+    vendor/asus/anakin/proprietary/vendor/etc/libnfc-nxp.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp.conf \
+    vendor/asus/anakin/proprietary/vendor/etc/libnfc-nxp_RF.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp_RF.conf \
     frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.xml \
     frameworks/native/data/etc/android.hardware.nfc.hce.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.hce.xml
 
@@ -350,8 +410,7 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service-qti
 
 PRODUCT_PACKAGES += \
-    android.hardware.sensors-service.multihal \
-    sensors.anakin
+    android.hardware.sensors-service.multihal
 
 PRODUCT_SHIPPING_API_LEVEL := 30
 
@@ -364,10 +423,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.hardware.fingerprint=goodixfp
-
-# Touch
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch@1.0-service.anakin
 
 # Update Engine
 PRODUCT_PACKAGES += \
@@ -383,10 +438,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.usb-service.qti
 
-# Vibrator
-PRODUCT_PACKAGES += \
-    android.hardware.vibrator.service.anakin
-
 # WiFi
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.wifi.aware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.aware.xml \
@@ -399,3 +450,57 @@ PRODUCT_COPY_FILES += \
 SOONG_CONFIG_NAMESPACES += qtidisplay
 SOONG_CONFIG_qtidisplay += udfps
 SOONG_CONFIG_qtidisplay_udfps := true
+
+# ROLLBACK 2026-12-09: the stock-extras.mk + SKU manifest build hung at the
+# ASUS logo; tree saved in build-logs/sku-attempt-20261208. Re-add in stages.
+# Stock vendor daemons (radio/data/IMS/diag) started by stock init rcs; module
+# definitions in vendor/asus/anakin/proprietary/vendor/{bin,lib64}/Android.bp.
+# ipacm omitted: the source build segfaults at start on this kernel and the
+# stock blob clashes with that module; init disables a missing binary.
+PRODUCT_PACKAGES += \
+    anakin_adpl anakin_cnd anakin_diag-router anakin_dpmQmiMgr \
+    anakin_feature_enabler_client anakin_imsdaemon anakin_ims_rtp_daemon \
+    anakin_ipacm-diag anakin_irsc_util anakin_mutualex \
+    anakin_qcom-system-daemon anakin_qmipriod anakin_qrtr-ns anakin_qti \
+    anakin_refresh_mbn anakin_shsusrd anakin_ssgtzd \
+    anakin_libminksocket anakin_lib-imsdpl \
+    anakin_lib-rtpcommon anakin_lib-rtpcore anakin_lib-rtpsl \
+    anakin_libqcmaputils anakin_libdpmqmihal anakin_libsubsystem_control \
+    anakin_libqmi_legacy \
+    libcurl.vendor
+
+# Radio: modem remote-filesystem links (tftp_server serves the modem's
+# readwrite/persist and readonly MCFG paths through /vendor/rfs/msm/mpss).
+PRODUCT_PACKAGES += \
+    rfs_msm_mpss_hlos_symlink \
+    rfs_msm_mpss_ramdumps_symlink \
+    rfs_msm_mpss_readonly_firmware_symlink \
+    rfs_msm_mpss_readonly_vendor_firmware_symlink \
+    rfs_msm_mpss_readwrite_symlink \
+    rfs_msm_mpss_shared_symlink
+
+# Stage 1: SKU script (sets ro.boot.product.vendor.sku=lahaina as on stock/GSI).
+PRODUCT_PACKAGES += anakin_init.qti.qcv.sh
+
+# Stage 2: camera provider start-up (stock rc; installed under a distinct
+# name because AOSP's same-named provider module leaks an install rule for
+# the original rc path). Declared in the generated manifest_lahaina.xml.
+PRODUCT_COPY_FILES += \
+    vendor/asus/anakin/proprietary/vendor/etc/init/android.hardware.camera.provider@2.4-service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.camera.provider@2.4-service_64.anakin.rc
+
+# Stage 2: stock CamX blobs (camera libs/components/sensor modules/configs)
+# that no extracted module shipped. Regenerate with
+#   python3 device/asus/anakin/tools/gen_camera_blobs.py
+$(call inherit-product, $(LOCAL_PATH)/camera-blobs.mk)
+
+# Stage 2: deps of the stock camera provider support libs (stock prebuilts in
+# vendor/asus/anakin/proprietary/vendor/Android.bp replace the AOSP builds).
+PRODUCT_PACKAGES += \
+    camera.device@3.6-external-impl \
+    android.hardware.camera.device@3.6.vendor \
+    libexif.vendor \
+    libjpeg.vendor \
+    libyuv.vendor
+
+PRODUCT_COPY_FILES += \
+    vendor/asus/anakin/proprietary/vendor/etc/media_codecs_vendor_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor_audio.xml

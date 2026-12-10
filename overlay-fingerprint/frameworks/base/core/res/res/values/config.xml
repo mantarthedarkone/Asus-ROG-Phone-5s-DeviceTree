@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2024 The LineageOS Project
+
+    SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Only applied when ANAKIN_FINGERPRINT=true (device.mk). -->
+<resources>
+    <!-- id:modality:strength — sensor 0, FINGERPRINT, STRONG -->
+    <string-array name="config_biometric_sensors" translatable="false">
+        <item>0:2:15</item>
+    </string-array>
+
+    <java-symbol type="array" name="config_udfps_sensor_props" />
+    <!-- UDFPS optical; x/y/radius for 1080x2448 panel -->
+    <integer name="config_fingerprintUdfpsProps">3</integer>
+    <integer-array name="config_udfps_sensor_props">
+        <item>540</item>
+        <item>1953</item>
+        <item>145</item>
+    </integer-array>
+    <bool name="config_supportsUdfpsHbm">true</bool>
+</resources>

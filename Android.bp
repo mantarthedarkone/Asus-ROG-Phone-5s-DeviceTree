@@ -7,6 +7,7 @@
 soong_namespace {
     imports: [
         "hardware/qcom-caf/bootctrl",
+        "vendor/qcom/opensource/display",
     ],
 }
 
@@ -22,5 +23,29 @@ cc_library_static {
     header_libs: [
         "generated_kernel_headers",
     ],
+    vendor: true,
+}
+
+// Firmware mount directories come from hardware/qcom-caf/common
+// (vendor_firmware_mnt_mountpoint / vendor_bt_firmware_mountpoint).
+
+// hardware/qcom-caf/sm8350/display/config/display-product.mk lists these
+// Make-style ".vendor" names, but no module provides them in this tree
+// (libdisplayconfig.qti is already vendor-only). Map them to real modules so
+// Lineage's strict PRODUCT_PACKAGES existence check can stay enabled.
+phony {
+    name: "libdisplayconfig.qti.vendor",
+    required: ["libdisplayconfig.qti"],
+}
+
+phony {
+    name: "libdisplayconfig.vendor",
+}
+
+// Mount point for the asusfw partition (fstab.default mounts it at
+// /vendor/asusfw; without the directory the mount silently fails).
+mkdir {
+    name: "anakin_asusfw_mountpoint",
+    dir: "asusfw",
     vendor: true,
 }

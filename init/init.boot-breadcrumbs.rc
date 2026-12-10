@@ -3,6 +3,9 @@
 # REMOVE once adb works.
 
 on early-init
+    # Radio debug (2026-12-09): rmt_storage logs via /dev/kmsg, and the
+    # default 10-lines/5s ratelimit hid whether the modem's EFS load finished.
+    write /proc/sys/kernel/printk_devkmsg on
     write /dev/kmsg "anakin-bc: early-init soft_keymint=${vendor.anakin.soft_keymint}\n"
 
 on init

@@ -6,7 +6,6 @@ cc_binary {
     srcs: ["dms_set_online.c"],
     shared_libs: [
         "liblog",
-        "libcutils",
         "libdl",
     ],
     cflags: [
