@@ -15,6 +15,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | Mobile data | LTE + 5G NSA confirmed (dual-SIM DSDS config) |
 | Wi-Fi | Works after a clean wipe (ships the `wpa_supplicant.conf` template) |
 | Bluetooth | Works |
+| Wi-Fi hotspot | Stock HIDL `hostapd@1.2`; 2.4 GHz SoftAP, runs alongside a Wi-Fi client connection |
 | Audio (speakers) | Dual CS35L45 amps over SEN_MI2S; configs in `/vendor/etc/audio/sku_lahaina/` |
 | Cameras | Preview and capture; stock CamX + CVP face-detection models |
 | NFC | NXP PN553; reads tags; FIDO2 with a YubiKey confirmed |
@@ -30,7 +31,6 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 |------|-------|
 | Fingerprint (Goodix optical UDFPS) | Off (`ANAKIN_FINGERPRINT=false`). The TA loads, but sensor wakeup returns `GF_ERROR_SENSOR_NOT_AVAILABLE`. It also fails on GSIs with the stock kernel, so a stock **system**-side step is missing. Help wanted. |
 | AirTriggers (shoulder buttons) | Disabled (`init.airtrigger.disable.rc`); not investigated yet |
-| Wi-Fi hotspot | Stock HIDL `hostapd@1.2` was shipped without its rc / VINTF fragment. Fix in the tree, not yet verified on device. |
 
 ### Untested
 

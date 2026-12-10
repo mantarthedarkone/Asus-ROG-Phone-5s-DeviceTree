@@ -92,7 +92,8 @@ DEVICE_MANIFEST_FILE := \
     $(DEVICE_PATH)/hidl/asus_manifest.xml \
     $(DEVICE_PATH)/hidl/manifest.xml \
     $(DEVICE_PATH)/hidl/qti_hal_manifest.xml \
-    $(DEVICE_PATH)/hidl/radio_manifest.xml
+    $(DEVICE_PATH)/hidl/radio_manifest.xml \
+    $(DEVICE_PATH)/hidl/hostapd_manifest.xml
 
 DEVICE_MATRIX_FILE := \
     $(DEVICE_PATH)/hidl/compatibility_matrix.xml
