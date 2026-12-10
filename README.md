@@ -30,11 +30,12 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | Area | Notes |
 |------|-------|
 | Fingerprint (Goodix optical UDFPS) | Off (`ANAKIN_FINGERPRINT=false`). The TA loads, but sensor wakeup returns `GF_ERROR_SENSOR_NOT_AVAILABLE`. It also fails on GSIs with the stock kernel, so a stock **system**-side step is missing. Help wanted. |
+| Vibration | Haptics hardware probes fine (pm8350b hv-haptics + aw8697), but no vibrator HAL is shipped ("No vibrator found"). Fix: QTI AIDL `vendor.qti.hardware.vibrator.service`; next build. |
 | AirTriggers (shoulder buttons) | Disabled (`init.airtrigger.disable.rc`); not investigated yet |
 
 ### Untested
 
-Voice calls / VoLTE / SMS, GPS fix, wired headphones and microphones, vibration,
+Voice calls / VoLTE / SMS, GPS fix, wired headphones and microphones,
 HyperCharge (65 W over the side port), rear RGB logo / back OLED, video
 hardware decode, offline (power-off) charging.
 
