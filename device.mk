@@ -218,6 +218,13 @@ PRODUCT_PACKAGES += \
     wpa_supplicant.conf \
     hostapd
 
+# Hotspot: the stock HIDL hostapd@1.2 prebuilt (vendor/asus) replaces the
+# source module, so its init rc + VINTF fragment never got installed and
+# Wi-Fi said "No HIDL or AIDL service available for hostapd" (2026-12-09).
+PRODUCT_COPY_FILES += \
+    vendor/asus/anakin/proprietary/vendor/etc/init/hostapd.android.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hostapd.android.rc \
+    vendor/asus/anakin/proprietary/vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml:$(TARGET_COPY_OUT_VENDOR)/etc/vintf/manifest/android.hardware.wifi.hostapd.xml
+
 # wpa_supplicant.conf is the template wpa_supplicant copies into
 # /data/vendor/wifi/wpa/ on first use. Without it, Wi-Fi never turns on after a
 # data wipe ("Conf file does not exist"); old installs only worked because the
