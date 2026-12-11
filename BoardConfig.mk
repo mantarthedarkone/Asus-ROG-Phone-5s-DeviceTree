@@ -270,4 +270,6 @@ BOARD_MAGISK_PREINIT_DEVICE := sda22
 
 # A13 codec2 prebuilts vs A16 VNDK symbol checks; resolve at runtime in vendor ns.
 BUILD_BROKEN_PREBUILT_ELF_FILES := true
+# sensors-blobs.mk ships the stock SEE sensor ELFs via PRODUCT_COPY_FILES.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_DUP_SYSPROP := true

@@ -346,6 +346,7 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/init.soft-keymint.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.soft-keymint.rc \
+    $(LOCAL_PATH)/init/init.anakin.aura.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.aura.rc \
     $(LOCAL_PATH)/init/init.boot-breadcrumbs.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.boot-breadcrumbs.rc
 
 TARGET_SURFACEFLINGER_UDFPS_LIB := //$(LOCAL_PATH):libudfps_extension.anakin
@@ -399,6 +400,11 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_telephony.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_telephony.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml
+
+# Vibrator: QTI AIDL HAL (source, vendor/qcom/opensource/vibrator) drives the
+# pm8350b qcom-hv-haptics / aw8697. Without it Android reports
+# "No vibrator found" (2026-12-09). Ships its own rc + VINTF fragment.
+PRODUCT_PACKAGES += vendor.qti.hardware.vibrator.service
 
 # NFC: stock NXP PN553 HAL (android.hardware.nfc@1.2-service, which also
 # registers vendor.nxp.nxpnfc@2.0 + nxpnfclegacy@1.0; VINTF entries come from
@@ -500,6 +506,7 @@ PRODUCT_COPY_FILES += \
 # that no extracted module shipped. Regenerate with
 #   python3 device/asus/anakin/tools/gen_camera_blobs.py
 $(call inherit-product, $(LOCAL_PATH)/camera-blobs.mk)
+$(call inherit-product, $(LOCAL_PATH)/sensors-blobs.mk)
 
 # Stage 2: deps of the stock camera provider support libs (stock prebuilts in
 # vendor/asus/anakin/proprietary/vendor/Android.bp replace the AOSP builds).

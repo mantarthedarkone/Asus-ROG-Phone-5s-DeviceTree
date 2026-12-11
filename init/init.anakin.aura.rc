@@ -1,0 +1,11 @@
+# Rear ROG logo (aura_sync / MS51 MCU). Control with root:
+#   setprop persist.vendor.anakin.aura.r 255   (0-255, likewise .g .b)
+#   setprop persist.vendor.anakin.aura.mode 1  (0=off, 1=static; other values are MS51 effect modes)
+# Mode is applied last, so set the colour first and then the mode.
+on property:persist.vendor.anakin.aura.mode=*
+    write /sys/class/leds/aura_sync/VDD 1
+    write /sys/class/leds/aura_sync/red_pwm ${persist.vendor.anakin.aura.r:-0}
+    write /sys/class/leds/aura_sync/green_pwm ${persist.vendor.anakin.aura.g:-0}
+    write /sys/class/leds/aura_sync/blue_pwm ${persist.vendor.anakin.aura.b:-0}
+    write /sys/class/leds/aura_sync/mode ${persist.vendor.anakin.aura.mode}
+    write /sys/class/leds/aura_sync/apply 1
