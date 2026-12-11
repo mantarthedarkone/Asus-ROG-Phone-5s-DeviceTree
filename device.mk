@@ -519,3 +519,7 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     vendor/asus/anakin/proprietary/vendor/etc/media_codecs_vendor_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_vendor_audio.xml
+
+# Rear ROG logo colour picker (writes aura_sync, persists via init.anakin.aura.rc)
+PRODUCT_PACKAGES += \
+    AnakinAura

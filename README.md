@@ -5,7 +5,7 @@ Unofficial LineageOS 23.2 (Android 16) device tree.
 ## Status
 
 Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.0210.200**
-(baseband `…79`). Last updated 2026-12-10.
+(baseband `…79`). Last updated 2026-12-11.
 
 ### Working
 
@@ -22,26 +22,27 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | USB-C OTG | USB security keys / accessories detected |
 | Google apps | MindTheGapps (Android 16) in the build; passkey sign-in works |
 | Root | KernelSU v0.9.5, from a separately built boot image (not built from this tree yet) |
-| Kali NetHunter | NetHunter app + Kali chroot work with KernelSU root |
+| Kali NetHunter | NetHunter app + Kali chroot work with KernelSU root. **Patch the app's chroot scripts** (see below) or binder can break |
 | Charging | Normal charging and fast charging work |
 | GPS | Location fix confirmed |
 | Sensors | Stock Qualcomm SEE sensor stack (`sensors-blobs.mk`): 32 sensors incl. light, proximity, accel/gyro, grip (AirTrigger hardware) |
 | Auto-brightness | Adaptive brightness via the ASUS light sensor (generic curve, to be tuned) |
 | Vibration | QTI AIDL `vendor.qti.hardware.vibrator.service` on the pm8350b hv-haptics FF device; amplitude control + click/tick effects |
-| Rear RGB logo | `aura_sync` LEDs; static colour via props (root): set `persist.vendor.anakin.aura.r/g/b` (0-255), then `persist.vendor.anakin.aura.mode` (1 = static, 0 = off). No UI yet; turns off with the screen |
+| SMS | Send/receive confirmed |
+| Rear RGB logo | **Rear Light** app (`AnakinAura`): on/off, colour wheel, brightness, presets; restored at boot. Also scriptable via `persist.vendor.anakin.aura.r/g/b` then `.mode` (1 = static, 0 = off). Turns off with the screen |
 
 ### Not working
 
 | Area | Notes |
 |------|-------|
-| Fingerprint (Goodix optical UDFPS) | Off (`ANAKIN_FINGERPRINT=false`). On the test unit the sensor also fails on **pure stock** firmware (TA wakeup returns `GF_ERROR_SENSOR_NOT_AVAILABLE`, chip ID all zeros), so it's a unit-specific fault, not this tree. Other ROG 5/5s owners report the same ([XDA thread](https://xdaforums.com/t/asus-rog-3-rog-5-rog-5s-fix-fingerprint.4355499/)). Still being investigated; untested on a unit with a working sensor. |
+| Fingerprint (Goodix optical UDFPS) | Off (`ANAKIN_FINGERPRINT=false`). On the test unit the sensor also fails on **pure stock** firmware (TA wakeup returns `GF_ERROR_SENSOR_NOT_AVAILABLE`, chip ID all zeros), so it's a hardware fault on that unit, not this tree: power (3.15 V) and reset are correct, but the sensor never answers on SPI. Other ROG 5/5s owners report the same ([XDA thread](https://xdaforums.com/t/asus-rog-3-rog-5-rog-5s-fix-fingerprint.4355499/)). Untested on a unit with a working sensor; try `ANAKIN_FINGERPRINT=true` if yours works on stock. |
+| Off-mode charging | Powering off on USB reboots into Android instead of charging while off (charging while on works) |
 | AirTriggers (shoulder buttons) | Disabled (`init.airtrigger.disable.rc`); not investigated yet |
 
 ### Untested
 
-Voice calls / VoLTE / SMS (test SIM is data-only), wired headphones and
-microphones, AirTrigger gestures, back OLED, video hardware decode, offline
-(power-off) charging.
+Voice calls / VoLTE (test SIM has no voice plan), wired headphones and
+microphones, AirTrigger gestures, back OLED, video hardware decode.
 
 ### Security caveats
 
@@ -83,6 +84,21 @@ The stock DTB/DTBO and your own `wlan_mac.bin` also go in locally; see `prebuilt
 - **Software KeyMint + soft gatekeeper**: the hardware keymaster path isn't wired up yet.
 - **Radio needs a healthy modem EFS.** If the modem is stuck in FTM with a blank IMEI on every ROM (stock too), that's damaged EFS, not this tree. See `FTM-MODEM.md` / `RADIO-IDENTITY.md`.
 - **SELinux permissive** on cmdline for bring-up.
+
+### NetHunter chroot and binder
+
+The NetHunter app's `bootkali_init` and `chrootmgr` bind-mount `/dev` into the
+chroot as a *shared* mount, so its `dev/shm` / `dev/binderfs` mounts propagate
+back onto the real `/dev` and can hide `/dev/binderfs` (new processes then
+can't reach binder; shutdown hangs). Fix: right after each
+`mount -o bind /dev "$MNT/dev"` line in
+`/data/data/com.offsec.nethunter/scripts/{bootkali_init,chrootmgr}`, add
+
+```sh
+$BUSYBOX mount --make-rslave "$MNT/dev"
+```
+
+Re-apply after NetHunter app updates (the app re-extracts its scripts).
 
 Root (KernelSU) and NetHunter are **not** built into the product yet: KernelSU comes from a separately built boot image, and NetHunter is installed from the NetHunter Store.
 

@@ -1,0 +1,13 @@
+// Rear ROG logo (aura_sync) colour picker for anakin.
+// Platform-signed + android.uid.system so it can write the system-owned
+// /sys/class/leds/aura_sync nodes and the persist.vendor.anakin.aura.* props.
+
+android_app {
+    name: "AnakinAura",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+    privileged: true,
+}

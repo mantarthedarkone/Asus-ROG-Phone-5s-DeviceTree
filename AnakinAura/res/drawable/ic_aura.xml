@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple launcher icon: a triangle "logo" on a dark disc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#FF1A1A1A"
+        android:pathData="M24,2a22,22 0,1 1,0 44a22,22 0,1 1,0 -44z" />
+    <path android:fillColor="#FFFF1744"
+        android:pathData="M24,11 L37,35 L11,35 Z" />
+    <path android:fillColor="#FF1A1A1A"
+        android:pathData="M24,20 L30,31 L18,31 Z" />
+</vector>
