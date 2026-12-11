@@ -1,0 +1,11 @@
+--- a/init.asus.debugtool.rc
++++ b/init.asus.debugtool.rc
+@@ -231,6 +231,8 @@
+ 	user root
+ 	group root
+ 	seclabel u:r:savelogmtp:s0
++	# anakin: savelogmtp domain is absent here; without oneshot init retries every 5 s.
++	oneshot
+ 
+ #log_main to asdf folder
+ service logcat-asdf /system/bin/logcat -b kernel -b main -b system  -b crash -r 10000 -n 2 -v threadtime -f /asdf/asdf-logcat.txt

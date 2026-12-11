@@ -1,0 +1,9 @@
+android_app_import {
+    name: "qcrilmsgtunnel",
+    owner: "asus",
+    apk: "qcrilmsgtunnel.apk",
+    certificate: "platform",
+    dex_preopt: { enabled: false },
+    privileged: true,
+    system_ext_specific: true,
+}

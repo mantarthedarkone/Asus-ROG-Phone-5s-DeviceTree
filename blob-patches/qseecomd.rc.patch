@@ -1,0 +1,12 @@
+--- a/qseecomd.rc
++++ b/qseecomd.rc
+@@ -1,6 +1,9 @@
+ # Copyright (c) 2019 Qualcomm Technologies, Inc.
+ # All Rights Reserved.
+ # Confidential and Proprietary - Qualcomm Technologies, Inc.
++#
++# anakin: stock behaviour restored 2026-12-09. The July "RPMB not viable"
++# disable was really a missing librpmb.so (now packaged).
+ 
+ on init
+     wait /dev/qseecom

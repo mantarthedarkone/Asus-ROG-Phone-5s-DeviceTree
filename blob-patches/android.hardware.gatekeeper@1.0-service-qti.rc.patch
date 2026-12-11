@@ -1,0 +1,12 @@
+--- a/android.hardware.gatekeeper@1.0-service-qti.rc
++++ b/android.hardware.gatekeeper@1.0-service-qti.rc
+@@ -1,4 +1,9 @@
++# BRING-UP OVERRIDE (anakin / LineageOS): disabled.
++# QTI gatekeeper depends on TEE; soft gatekeeper@1.0-service.software is used.
++# Restore stock (drop "disabled") when TEE/RPMB works.
++
+ service gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti
+     class early_hal
+     user system
+     group system
++    disabled

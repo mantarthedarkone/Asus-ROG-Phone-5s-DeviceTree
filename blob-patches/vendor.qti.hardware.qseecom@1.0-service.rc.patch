@@ -1,0 +1,22 @@
+--- a/vendor.qti.hardware.qseecom@1.0-service.rc
++++ b/vendor.qti.hardware.qseecom@1.0-service.rc
+@@ -1,14 +1,8 @@
+-#
+-# Copyright (c) 2019 Qualcomm Technologies, Inc.
+-# All Rights Reserved.
+-# Confidential and Proprietary - Qualcomm Technologies, Inc.
+-#
+-#
++# BRING-UP OVERRIDE: qseecom HIDL service needs qseecomd listeners; disabled
++# with soft KeyMint path. Restore when vendor.qseecomd stays up.
+ 
+-on init
+-    start qseecom-service
+-
+-service qseecom-service /vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
++service vendor.qseecom-service /vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
+     class hal
+     user system
+-    group system drmrpc
++    group system
++    disabled

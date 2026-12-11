@@ -1,0 +1,5 @@
+# Goodix fingerprint HAL. Installed only with ANAKIN_FINGERPRINT=true:
+# an FP HAL without a working sensor spins BiometricScheduler (battery drain).
+vendor/etc/init/init.goodixfp.rc
+vendor/etc/permissions/android.hardware.fingerprint.xml
+vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service

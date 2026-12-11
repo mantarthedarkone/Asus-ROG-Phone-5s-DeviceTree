@@ -104,7 +104,13 @@ AUDIO_HAL_DIR := hardware/qcom-caf/sm8350/audio
 # AOSP audio HIDL + QTI primary (stock A13 audio@6.0-impl fails TypeConverter on A16).
 PRODUCT_PACKAGES += \
     android.hardware.audio.service \
+    android.hardware.audio@2.0-impl \
+    android.hardware.audio@4.0-impl \
+    android.hardware.audio@5.0-impl \
     android.hardware.audio@6.0-impl \
+    android.hardware.audio.effect@2.0-impl \
+    android.hardware.audio.effect@4.0-impl \
+    android.hardware.audio.effect@5.0-impl \
     android.hardware.audio.effect@6.0-impl \
     audio.primary.lahaina \
     audio.r_submix.default \

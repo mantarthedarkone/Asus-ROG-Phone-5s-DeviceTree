@@ -1,0 +1,124 @@
+// Stock (A13/QTI) camera provider support libs. The stock provider binary and
+// android.hardware.camera.provider@2.4-impl.so abort (refcount corruption) when
+// these resolve to the AOSP-built versions, so the stock ones replace them
+// (same names, prefer: true). 2026-12-09.
+
+cc_prebuilt_library_shared {
+    name: "android.hardware.camera.provider@2.4-legacy",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/android.hardware.camera.provider@2.4-legacy.so"] },
+        android_arm: { srcs: ["lib/android.hardware.camera.provider@2.4-legacy.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "android.hardware.camera.provider@2.4-external",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/android.hardware.camera.provider@2.4-external.so"] },
+        android_arm: { srcs: ["lib/android.hardware.camera.provider@2.4-external.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@1.0-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@1.0-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@1.0-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.2-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.2-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.2-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.3-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.3-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.3-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.4-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.4-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.4-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.5-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.5-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.5-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.4-external-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.4-external-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.4-external-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.5-external-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.5-external-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.5-external-impl.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "camera.device@3.6-external-impl",
+    prefer: true,
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    target: {
+        android_arm64: { srcs: ["lib64/camera.device@3.6-external-impl.so"] },
+        android_arm: { srcs: ["lib/camera.device@3.6-external-impl.so"] },
+    },
+}

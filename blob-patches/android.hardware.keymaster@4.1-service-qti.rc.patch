@@ -1,0 +1,15 @@
+--- a/android.hardware.keymaster@4.1-service-qti.rc
++++ b/android.hardware.keymaster@4.1-service-qti.rc
+@@ -1,7 +1,10 @@
+-on init
+-    start vendor.keymaster-4-1
++# BRING-UP OVERRIDE (anakin / LineageOS): disabled.
++# QTI keymaster needs qseecomd + RPMB; qseecomd currently exits 255 (RPMB_INIT).
++# Software KeyMint (android.hardware.security.keymint-service) replaces it.
++# Restore stock service (drop "disabled", re-add on-init start) when TEE works.
+ 
+ service vendor.keymaster-4-1 /vendor/bin/hw/android.hardware.keymaster@4.1-service-qti
+     class early_hal
+     user system
+     group system drmrpc
++    disabled

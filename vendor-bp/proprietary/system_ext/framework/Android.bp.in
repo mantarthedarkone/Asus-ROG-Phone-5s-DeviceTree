@@ -1,0 +1,45 @@
+// Stock ASUS QTI telephony jars (not provided by vendor/codeaurora/telephony).
+java_import {
+    name: "qti-telephony-common",
+    owner: "asus",
+    jars: ["qti-telephony-common.jar"],
+    system_ext_specific: true,
+    compile_dex: true,
+    installable: true,
+}
+
+java_import {
+    name: "qcrilhook",
+    owner: "asus",
+    jars: ["qcrilhook.jar"],
+    system_ext_specific: true,
+    compile_dex: true,
+    installable: true,
+}
+
+java_import {
+    name: "com.qualcomm.qti.imscmservice-V2.0-java",
+    owner: "asus",
+    jars: ["com.qualcomm.qti.imscmservice-V2.0-java.jar"],
+    system_ext_specific: true,
+    compile_dex: true,
+    installable: true,
+}
+
+java_import {
+    name: "com.qualcomm.qti.imscmservice-V2.1-java",
+    owner: "asus",
+    jars: ["com.qualcomm.qti.imscmservice-V2.1-java.jar"],
+    system_ext_specific: true,
+    compile_dex: true,
+    installable: true,
+}
+
+java_import {
+    name: "com.qualcomm.qti.imscmservice-V2.2-java",
+    owner: "asus",
+    jars: ["com.qualcomm.qti.imscmservice-V2.2-java.jar"],
+    system_ext_specific: true,
+    compile_dex: true,
+    installable: true,
+}

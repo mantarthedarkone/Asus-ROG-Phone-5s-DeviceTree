@@ -1,0 +1,8 @@
+android_app_import {
+    name: "QtiTelephonyService",
+    owner: "asus",
+    apk: "QtiTelephonyService.apk",
+    certificate: "platform",
+    dex_preopt: { enabled: false },
+    system_ext_specific: true,
+}

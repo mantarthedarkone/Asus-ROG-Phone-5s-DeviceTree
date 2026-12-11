@@ -1,0 +1,792 @@
+// BEGIN gen_camera_blobs.py deps
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.chiusecaseselector",
+    stem: "com.qti.chiusecaseselector",
+    srcs: ["com.qti.chiusecaseselector.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.anchorsync",
+    stem: "com.qti.feature2.anchorsync",
+    srcs: ["com.qti.feature2.anchorsync.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.arcrawpro",
+    stem: "com.qti.feature2.arcrawpro",
+    srcs: ["com.qti.feature2.arcrawpro.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.demux",
+    stem: "com.qti.feature2.demux",
+    srcs: ["com.qti.feature2.demux.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.derivedoffline",
+    stem: "com.qti.feature2.derivedoffline",
+    srcs: ["com.qti.feature2.derivedoffline.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.frameselect",
+    stem: "com.qti.feature2.frameselect",
+    srcs: ["com.qti.feature2.frameselect.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.fusion",
+    stem: "com.qti.feature2.fusion",
+    srcs: ["com.qti.feature2.fusion.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.generic",
+    stem: "com.qti.feature2.generic",
+    srcs: ["com.qti.feature2.generic.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.cedros",
+    stem: "com.qti.feature2.gs.cedros",
+    srcs: ["com.qti.feature2.gs.cedros.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.kamorta",
+    stem: "com.qti.feature2.gs.kamorta",
+    srcs: ["com.qti.feature2.gs.kamorta.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.kodiak",
+    stem: "com.qti.feature2.gs.kodiak",
+    srcs: ["com.qti.feature2.gs.kodiak.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.mannar",
+    stem: "com.qti.feature2.gs.mannar",
+    srcs: ["com.qti.feature2.gs.mannar.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.sdm865",
+    stem: "com.qti.feature2.gs.sdm865",
+    srcs: ["com.qti.feature2.gs.sdm865.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.gs.sm8350",
+    stem: "com.qti.feature2.gs.sm8350",
+    srcs: ["com.qti.feature2.gs.sm8350.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.hdr",
+    stem: "com.qti.feature2.hdr",
+    srcs: ["com.qti.feature2.hdr.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.mcreprocrt",
+    stem: "com.qti.feature2.mcreprocrt",
+    srcs: ["com.qti.feature2.mcreprocrt.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.memcpy",
+    stem: "com.qti.feature2.memcpy",
+    srcs: ["com.qti.feature2.memcpy.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.mfsr",
+    stem: "com.qti.feature2.mfsr",
+    srcs: ["com.qti.feature2.mfsr.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.ml",
+    stem: "com.qti.feature2.ml",
+    srcs: ["com.qti.feature2.ml.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.mux",
+    stem: "com.qti.feature2.mux",
+    srcs: ["com.qti.feature2.mux.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.qcfa",
+    stem: "com.qti.feature2.qcfa",
+    srcs: ["com.qti.feature2.qcfa.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.rawhdr",
+    stem: "com.qti.feature2.rawhdr",
+    srcs: ["com.qti.feature2.rawhdr.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.realtimeserializer",
+    stem: "com.qti.feature2.realtimeserializer",
+    srcs: ["com.qti.feature2.realtimeserializer.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.rt",
+    stem: "com.qti.feature2.rt",
+    srcs: ["com.qti.feature2.rt.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.rtmcx",
+    stem: "com.qti.feature2.rtmcx",
+    srcs: ["com.qti.feature2.rtmcx.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.serializer",
+    stem: "com.qti.feature2.serializer",
+    srcs: ["com.qti.feature2.serializer.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.statsregeneration",
+    stem: "com.qti.feature2.statsregeneration",
+    srcs: ["com.qti.feature2.statsregeneration.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.stub",
+    stem: "com.qti.feature2.stub",
+    srcs: ["com.qti.feature2.stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.feature2.swmf",
+    stem: "com.qti.feature2.swmf",
+    srcs: ["com.qti.feature2.swmf.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.settings.kamorta",
+    stem: "com.qti.settings.kamorta",
+    srcs: ["com.qti.settings.kamorta.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.settings.kodiak",
+    stem: "com.qti.settings.kodiak",
+    srcs: ["com.qti.settings.kodiak.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.settings.mannar",
+    stem: "com.qti.settings.mannar",
+    srcs: ["com.qti.settings.mannar.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.settings.sdm865",
+    stem: "com.qti.settings.sdm865",
+    srcs: ["com.qti.settings.sdm865.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.settings.sm8350",
+    stem: "com.qti.settings.sm8350",
+    srcs: ["com.qti.settings.sm8350.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_com.qti.stats.common",
+    stem: "com.qti.stats.common",
+    srcs: ["com.qti.stats.common.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libCB",
+    stem: "libCB",
+    srcs: ["libCB.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libarcsoft_bokehplus_video",
+    stem: "libarcsoft_bokehplus_video",
+    srcs: ["libarcsoft_bokehplus_video.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libbitmlengine",
+    stem: "libbitmlengine",
+    srcs: ["libbitmlengine.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamerapostproc",
+    stem: "libcamerapostproc",
+    srcs: ["libcamerapostproc.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxexternalformatutils",
+    stem: "libcamxexternalformatutils",
+    srcs: ["libcamxexternalformatutils.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxifestriping",
+    stem: "libcamxifestriping",
+    srcs: ["libcamxifestriping.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxqsatalgo",
+    stem: "libcamxqsatalgo",
+    srcs: ["libcamxqsatalgo.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxswispiqmodule",
+    stem: "libcamxswispiqmodule",
+    srcs: ["libcamxswispiqmodule.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxswprocessalgo",
+    stem: "libcamxswprocessalgo",
+    srcs: ["libcamxswprocessalgo.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcamxtintlessalgo",
+    stem: "libcamxtintlessalgo",
+    srcs: ["libcamxtintlessalgo.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcom.qti.chinodeutils",
+    stem: "libcom.qti.chinodeutils",
+    srcs: ["libcom.qti.chinodeutils.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcvp_util",
+    stem: "libcvp_util",
+    srcs: ["libcvp_util.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libcvpcpuRev_skel",
+    stem: "libcvpcpuRev_skel",
+    srcs: ["libcvpcpuRev_skel.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libfastcvdsp_stub",
+    stem: "libfastcvdsp_stub",
+    srcs: ["libfastcvdsp_stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libfastcvopt",
+    stem: "libfastcvopt",
+    srcs: ["libfastcvopt.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libipebpsstriping",
+    stem: "libipebpsstriping",
+    srcs: ["libipebpsstriping.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libipebpsstriping170",
+    stem: "libipebpsstriping170",
+    srcs: ["libipebpsstriping170.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libllvm-qcom",
+    stem: "libllvm-qcom",
+    srcs: ["libllvm-qcom.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmctfengine_stub",
+    stem: "libmctfengine_stub",
+    srcs: ["libmctfengine_stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_bestats",
+    stem: "libmmcamera_bestats",
+    srcs: ["libmmcamera_bestats.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_cac3",
+    stem: "libmmcamera_cac3",
+    srcs: ["libmmcamera_cac3.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_faceproc",
+    stem: "libmmcamera_faceproc",
+    srcs: ["libmmcamera_faceproc.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_faceproc2",
+    stem: "libmmcamera_faceproc2",
+    srcs: ["libmmcamera_faceproc2.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_lscv35",
+    stem: "libmmcamera_lscv35",
+    srcs: ["libmmcamera_lscv35.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_mfnr",
+    stem: "libmmcamera_mfnr",
+    srcs: ["libmmcamera_mfnr.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_mfnr_t4",
+    stem: "libmmcamera_mfnr_t4",
+    srcs: ["libmmcamera_mfnr_t4.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmmcamera_pdpc",
+    stem: "libmmcamera_pdpc",
+    srcs: ["libmmcamera_pdpc.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libmpbase",
+    stem: "libmpbase",
+    srcs: ["libmpbase.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libopencv",
+    stem: "libopencv",
+    srcs: ["libopencv.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libopestriping",
+    stem: "libopestriping",
+    srcs: ["libopestriping.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libpowercore",
+    stem: "libpowercore",
+    srcs: ["libpowercore.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libqll10",
+    stem: "libqll10",
+    srcs: ["libqll10.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libqllengine",
+    stem: "libqllengine",
+    srcs: ["libqllengine.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveCommon",
+    stem: "libscveCommon",
+    srcs: ["libscveCommon.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveCommon_stub",
+    stem: "libscveCommon_stub",
+    srcs: ["libscveCommon_stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveObjectSegmentation",
+    stem: "libscveObjectSegmentation",
+    srcs: ["libscveObjectSegmentation.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveObjectSegmentation_stub",
+    stem: "libscveObjectSegmentation_stub",
+    srcs: ["libscveObjectSegmentation_stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveObjectTracker",
+    stem: "libscveObjectTracker",
+    srcs: ["libscveObjectTracker.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libscveObjectTracker_stub",
+    stem: "libscveObjectTracker_stub",
+    srcs: ["libscveObjectTracker_stub.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libswregistrationalgo",
+    stem: "libswregistrationalgo",
+    srcs: ["libswregistrationalgo.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libsysmon_cdsp_skel",
+    stem: "libsysmon_cdsp_skel",
+    srcs: ["libsysmon_cdsp_skel.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libtfestriping",
+    stem: "libtfestriping",
+    srcs: ["libtfestriping.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libvideooptfeature",
+    stem: "libvideooptfeature",
+    srcs: ["libvideooptfeature.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+cc_prebuilt_library_shared {
+    name: "anakin_camdep32_libvidhance",
+    stem: "libvidhance",
+    srcs: ["libvidhance.so"],
+    vendor: true,
+    check_elf_files: false,
+    strip: { none: true },
+    compile_multilib: "32",
+}
+
+// END gen_camera_blobs.py deps

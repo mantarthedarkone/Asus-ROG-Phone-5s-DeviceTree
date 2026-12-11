@@ -1,0 +1,11 @@
+--- a/init.qcom.rc
++++ b/init.qcom.rc
+@@ -699,7 +699,7 @@
+     group radio diag
+     disabled
+ 
+-service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
++service wpa_supplicant_qti_unused /vendor/bin/hw/wpa_supplicant \
+     -O/data/vendor/wifi/wpa/sockets -puse_p2p_group_interface=1 \
+     -g@android:vendor_wpa_wlan0
+ #   we will start as root and wpa_supplicant will switch to user wifi

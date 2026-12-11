@@ -27,7 +27,6 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | GPS | Location fix confirmed |
 | Sensors | Stock Qualcomm SEE sensor stack (`sensors-blobs.mk`): 32 sensors incl. light, proximity, accel/gyro, grip (AirTrigger hardware) |
 | Auto-brightness | Adaptive brightness via the ASUS light sensor (generic curve, to be tuned) |
-| Vibration | QTI AIDL `vendor.qti.hardware.vibrator.service` on the pm8350b hv-haptics FF device; amplitude control + click/tick effects |
 | SMS | Send/receive confirmed |
 | Rear RGB logo | **Rear Light** app (`AnakinAura`): on/off, colour wheel, brightness, presets; restored at boot. Also scriptable via `persist.vendor.anakin.aura.r/g/b` then `.mode` (1 = static, 0 = off). Turns off with the screen |
 
@@ -36,6 +35,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | Area | Notes |
 |------|-------|
 | Fingerprint (Goodix optical UDFPS) | Off (`ANAKIN_FINGERPRINT=false`). On the test unit the sensor also fails on **pure stock** firmware (TA wakeup returns `GF_ERROR_SENSOR_NOT_AVAILABLE`, chip ID all zeros), so it's a hardware fault on that unit, not this tree: power (3.15 V) and reset are correct, but the sensor never answers on SPI. Other ROG 5/5s owners report the same ([XDA thread](https://xdaforums.com/t/asus-rog-3-rog-5-rog-5s-fix-fingerprint.4355499/)). Untested on a unit with a working sensor; try `ANAKIN_FINGERPRINT=true` if yours works on stock. |
+| Vibration | Software side works (QTI AIDL vibrator HAL drives the PM8350B hv-haptics, effects play), but the test unit's motor reads **Open circuit** in LRA impedance detection (hardware). Untested on a unit with a connected motor |
 | Off-mode charging | Powering off on USB reboots into Android instead of charging while off (charging while on works) |
 | AirTriggers (shoulder buttons) | Disabled (`init.airtrigger.disable.rc`); not investigated yet |
 
@@ -54,34 +54,52 @@ Treat this as a development / pentest device, not a daily driver for sensitive d
 
 ## Build
 
+### 1. Get the source
+
+A LineageOS **23.2** checkout (`repo init -u https://github.com/LineageOS/android.git -b lineage-23.2`), plus:
+
+| Path | Repo / branch |
+|------|---------------|
+| `device/asus/anakin` | this repo, `lineage-23.2` |
+| `kernel/asus/sm8350` | [Asus-ROG-Phone-5s-Kernel](https://github.com/mantarthedarkone/Asus-ROG-Phone-5s-Kernel), `lineage-23.2` |
+| `vendor/gapps` | `git clone --depth 1 -b baklava https://gitlab.com/MindTheGapps/vendor_gapps.git vendor/gapps` (or build with `ANAKIN_BUILD_GAPPS=false`) |
+
+### 2. Get the blobs (no phone or root needed)
+
+Download the official ASUS firmware for the ROG Phone 5s (WW) **33.0210.0210.200**:
+`UL-ASUS_I005_1-ASUS-33.0210.0210.200-1.1.300-2304-user.zip`, then:
+
 ```bash
-# MindTheGapps is on by default and must be in vendor/gapps:
-#   git clone --depth 1 -b baklava https://gitlab.com/MindTheGapps/vendor_gapps.git vendor/gapps
-# ANAKIN_BUILD_GAPPS=false m bacon   # build without GApps
+cd device/asus/anakin
+./setup-blobs.sh /path/to/UL-ASUS_I005_1-ASUS-33.0210.0210.200-1.1.300-2304-user.zip
+#   --wlan-mac-adb          copy your own wlan_mac.bin from a connected phone
+#   --wlan-mac AA:BB:...    use a given MAC (default: random locally-administered)
+```
 
-# ANAKIN_BUILD_KSU is a placeholder: vendor/kernelsu doesn't exist yet, so it
-# currently does nothing. Root comes from a KernelSU boot image for now.
+It fills `vendor/asus/anakin` (blob lists + fixups; edits to stock configs live
+as patches in `blob-patches/`), extracts the stock DTB/DTBO into `prebuilt/`, and
+writes `wifi/wlan_mac.bin` (keep it private, it holds your MAC).
 
+> **Verification status:** a build from blobs extracted this way was compared
+> file by file with the tested build: the vendor partition matches (same files,
+> configs and symlinks; a few patchelf'd binaries differ only in ELF layout, and
+> six unused 32-bit libraries are added). That build itself was **not flashed**.
+> Report problems in an issue.
+
+### 3. Build
+
+```bash
+source build/envsetup.sh
 lunch lineage_anakin-bp4a-userdebug
 m bacon
 ```
 
-Kernel: `kernel/asus/sm8350`, defconfig `anakin_qgki_defconfig`.
+Options: `ANAKIN_FINGERPRINT=true` (FP HAL; only on units with a working sensor),
+`ANAKIN_CRASHLOOP_HALS=true` (ASUS HALs that crash-loop on LineageOS, for debugging).
 
-## Blobs
-
-Proprietary files are **not** in this repo. Extract them from stock **WW-33.0210.0210.200** (Android 13).
-These device-specific files are git-ignored; provide them yourself before building:
-
-| File | Source |
-|------|--------|
-| `prebuilt/dtbo.img`, `prebuilt/dtbo.img.stock` | stock `dtbo.img` from the ASUS WW-33.0210.0210.200 firmware (payload.bin) |
-| `prebuilt/dtb/dtb0.dtb` .. `dtb3.dtb` | DTBs split out of the stock `vendor_boot` image |
-| `wifi/wlan_mac.bin` | your phone's own `/vendor/firmware/wlan/qca_cld/wlan_mac.bin` (contains your Wi-Fi MAC; do not share) |
-
-```bash
-./extract-files.py adb
-```
+Kernel: `kernel/asus/sm8350`, defconfig `anakin_qgki_defconfig`. The tested
+KernelSU kernel (`5.4.241-IAmTheDarkOne-Stable`) is on the kernel repo's
+`lineage-23.2-stable` branch (`build_stable.sh`).
 
 ## Deviations worth knowing
 
