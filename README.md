@@ -71,7 +71,13 @@ Kernel: `kernel/asus/sm8350`, defconfig `anakin_qgki_defconfig`.
 ## Blobs
 
 Proprietary files are **not** in this repo. Extract them from stock **WW-33.0210.0210.200** (Android 13).
-The stock DTB/DTBO and your own `wlan_mac.bin` also go in locally; see `prebuilt/README.md`.
+These device-specific files are git-ignored; provide them yourself before building:
+
+| File | Source |
+|------|--------|
+| `prebuilt/dtbo.img`, `prebuilt/dtbo.img.stock` | stock `dtbo.img` from the ASUS WW-33.0210.0210.200 firmware (payload.bin) |
+| `prebuilt/dtb/dtb0.dtb` .. `dtb3.dtb` | DTBs split out of the stock `vendor_boot` image |
+| `wifi/wlan_mac.bin` | your phone's own `/vendor/firmware/wlan/qca_cld/wlan_mac.bin` (contains your Wi-Fi MAC; do not share) |
 
 ```bash
 ./extract-files.py adb
@@ -82,7 +88,7 @@ The stock DTB/DTBO and your own `wlan_mac.bin` also go in locally; see `prebuilt
 - **Prebuilt stock DTB/DTBO** — kernel multi-DTB packs non-lahaina boards; ABL rejects boot. Temporary until device DTBs are built cleanly.
 - **Boot header v3 only** — stock ABL rejects v4.
 - **Software KeyMint + soft gatekeeper**: the hardware keymaster path isn't wired up yet.
-- **Radio needs a healthy modem EFS.** If the modem is stuck in FTM with a blank IMEI on every ROM (stock too), that's damaged EFS, not this tree. See `FTM-MODEM.md` / `RADIO-IDENTITY.md`.
+- **Radio needs a healthy modem EFS.** If the modem is stuck in FTM with a blank IMEI on every ROM (stock too), that's damaged EFS, not this tree. Check `AT+CGSN` and diag NV 453 (FTM mode) before blaming the ROM.
 - **SELinux permissive** on cmdline for bring-up.
 
 ### NetHunter chroot and binder

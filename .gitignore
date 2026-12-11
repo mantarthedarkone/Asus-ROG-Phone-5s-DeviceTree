@@ -5,8 +5,12 @@ proprietary-files.txt.fp-only.bak
 __pycache__/
 out/
 
-# Device-specific / proprietary binaries: never commit (see prebuilt/README.md).
+# Device-specific / proprietary binaries: never commit (see README "Blobs").
 /prebuilt/dtbo.img
 /prebuilt/dtbo.img.stock
 /prebuilt/dtb/*.dtb
 /wifi/wlan_mac.bin
+
+# Notes/docs stay local; only the top-level README is published.
+*.md
+!/README.md
