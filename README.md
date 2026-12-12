@@ -2,6 +2,9 @@
 
 Unofficial LineageOS 23.2 (Android 16) device tree.
 
+> [!CAUTION]
+> **Disclaimer.** Use at your own risk. This is unofficial, alpha software, not made or supported by ASUS or LineageOS. Unlocking the bootloader and flashing this ROM wipes your data, can void your warranty, and can brick your phone. I am not responsible for bricked or damaged hardware, lost data, or anything else that happens to your device as a result of installing it. By installing it you accept all of that risk yourself. If you don't want to assume the risk, don't install it.
+
 ## Status
 
 Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.0210.200**
@@ -61,8 +64,9 @@ Treat this as a development / pentest device, not a daily driver for sensitive d
 
 ### What you need
 
-- A ROG Phone 5s (ZS676KS / ASUS_I005D) with an **unlocked bootloader** (ASUS's
-  Unlock Device app is the only official route; this ROM can't unlock it).
+- A ROG Phone 5s (ZS676KS / ASUS_I005D) with an **unlocked bootloader**. To unlock it,
+  follow the [ROG Phone 5 unlock bootloader guide on XDA](https://xdaforums.com/t/asus-rog-phone-5-unlock-bootloader-and-root-guide.4261151/).
+  Unlocking wipes the phone.
 - A PC with [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)
   (`adb`, `fastboot`). Windows: install the Google USB driver if fastboot can't see the phone.
 - A USB-C **data** cable.
