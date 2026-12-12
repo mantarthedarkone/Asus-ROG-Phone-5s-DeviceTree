@@ -57,32 +57,71 @@ Treat this as a development / pentest device, not a daily driver for sensitive d
 
 ## Install
 
-Download a package from [Releases](https://github.com/mantarthedarkone/Asus-ROG-Phone-5s-DeviceTree/releases):
-`...-vanilla-fastboot.zip` (no Google apps) or `...-gapps-fastboot.zip` (MindTheGapps).
+**This wipes the phone.** Back up anything you want to keep first.
 
-**Before you start**
+### What you need
 
-- Unlocked bootloader. Back up everything: the install **wipes the phone**.
-- Stock **WW-33.0210.0210.200** (Android 13) firmware on **slot A**. The ROM
-  installs to slot A and uses whatever modem/firmware is there. Safest: on stock,
-  update to 33.0210.0210.200, then install the same full package once more
-  (Settings > System update > local update), so both slots carry it.
-- Android platform-tools (`fastboot`) on your PC. Use the phone's **bottom
-  USB-C port** with a data cable (flashing over the side port can stall).
-- Back up your own `persist` partition if you can (root): it holds your
-  fingerprint calibration, sensor calibration and Wi-Fi MAC.
+- A ROG Phone 5s (ZS676KS / ASUS_I005D) with an **unlocked bootloader** (ASUS's
+  Unlock Device app is the only official route; this ROM can't unlock it).
+- A PC with [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)
+  (`adb`, `fastboot`). Windows: install the Google USB driver if fastboot can't see the phone.
+- A USB-C **data** cable.
 
-**Flash**
+### 1. Stock WW-33.0210.0210.200 on both slots
 
-1. Reboot to the bootloader (power off, then hold Volume Up + Power).
-2. Unzip the package and run `./flash-all.sh` (Linux/macOS) or `flash-all.bat`
-   (Windows). It checks the images, flashes slot A (boot, vendor_boot, dtbo,
-   vbmeta, vbmeta_system, super), wipes data and reboots.
-3. The first boot takes a few minutes.
+The ROM uses the modem/firmware already on the phone and installs to slot A.
+On stock, update to **WW-33.0210.0210.200** (System update, or the full package
+from ASUS support as a local update), then install the **same full package once
+more**: each update goes to the other slot, so twice puts it on both.
 
-Root: KernelSU v0.9.5 is in the kernel; install the matching manager,
-`KernelSU_v0.9.5_11872-release.apk` from the KernelSU GitHub releases. Updates on top of the same build line:
-`flash-all --keep` (no wipe).
+### 2. Back up persist (strongly recommended)
+
+`persist` holds your phone's calibration data and Wi-Fi MAC. With root on stock:
+
+```bash
+adb shell su -c "dd if=/dev/block/by-name/persist of=/sdcard/persist.img"
+adb pull /sdcard/persist.img     # keep it private
+```
+
+### 3. Download
+
+From [Releases](https://github.com/mantarthedarkone/Asus-ROG-Phone-5s-DeviceTree/releases),
+get `...-gapps-fastboot.zip` (Play Store) or `...-vanilla-fastboot.zip` (no Google
+apps) and unzip it. The installer checks every image's SHA-256 before flashing.
+
+### 4. Bootloader
+
+1. Power off, then hold **Volume Up + Power** until the fastboot screen appears.
+2. Plug into the phone's **bottom** USB-C port (the side port can stall flashing).
+3. `fastboot devices` must list one device before you continue.
+
+### 5. Flash
+
+In the unzipped folder: `./flash-all.sh` (Linux/macOS) or `flash-all.bat` (Windows).
+It checks the images, the product and the unlock state, asks you to type `YES`,
+then sets slot A active, flashes `boot`, `vendor_boot`, `dtbo`, `vbmeta`,
+`vbmeta_system` and `super`, wipes data and reboots. Don't unplug it while it runs.
+
+### 6. First boot
+
+Takes a few minutes. The orange "unlocked bootloader" warning at every boot is normal.
+
+### 7. Root (optional)
+
+KernelSU v0.9.5 is in the kernel; install the matching manager,
+`KernelSU_v0.9.5_11872-release.apk`, from the
+[KernelSU releases](https://github.com/tiann/KernelSU/releases).
+
+### 8. MaxPower kernel (optional)
+
+See [MaxPower kernel](#maxpower-kernel-optional) below.
+
+### Updating and going back
+
+- Newer build of this ROM, keeping data: `./flash-all.sh --keep` / `flash-all.bat --keep`.
+  From any other ROM, always do the normal (wiping) install.
+- Back to stock: flash the official ASUS firmware. There is no tested
+  write-up for that yet.
 
 > These packages are early test builds. Expect bugs, and read *Not working* first.
 
