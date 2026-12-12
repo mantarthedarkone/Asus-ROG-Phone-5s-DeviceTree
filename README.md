@@ -28,8 +28,9 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | Sensors | Stock Qualcomm SEE sensor stack (`sensors-blobs.mk`): 32 sensors incl. light, proximity, accel/gyro, grip (AirTrigger hardware) |
 | Auto-brightness | Adaptive brightness via the ASUS light sensor (generic curve, to be tuned) |
 | SMS | Send/receive confirmed |
-| Rear RGB logo | **Anakin Control** app (`AnakinAura`): on/off, colour wheel, brightness, presets; restored at boot. Also scriptable via `persist.vendor.anakin.aura.r/g/b` then `.mode` (1 = static, 0 = off). Turns off with the screen |
-| Performance profiles | **Anakin Control** app: Battery saver (CPU 1.50/1.77/1.90 GHz, GPU 540 MHz), Stock (schedutil + Qualcomm lahaina tuning), MaxPower (GPU 850 MHz with the IAmTheDarkOne-MaxPower kernel; CPU as Stock: its frequency table comes from firmware). Also `setprop persist.vendor.anakin.perf.profile battery\|stock\|maxpower` (root); applied by `init.anakin.perf.rc` and restored at boot |
+| Rear RGB logo | **Anakin Control** app, see [Anakin Control](#anakin-control) |
+| AeroActive Cooler | Fan (off / 4 ASUS levels / max, live RPM) and cooler light, from **Anakin Control**. Cooler buttons not mapped yet |
+| Performance profiles | Battery saver / Stock / MaxPower in **Anakin Control** |
 
 ### Not working
 
@@ -43,7 +44,8 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 ### Untested
 
 Voice calls / VoLTE (test SIM has no voice plan), wired headphones and
-microphones, AirTrigger gestures, back OLED, video hardware decode.
+microphones, AirTrigger gestures, back OLED, video hardware decode,
+AeroActive Cooler buttons (they reach the kernel as key codes 251/252 but Android doesn't map them yet).
 
 ### Security caveats
 
@@ -83,6 +85,67 @@ Root: KernelSU v0.9.5 is in the kernel; install the matching manager,
 `flash-all --keep` (no wipe).
 
 > These packages are early test builds. Expect bugs, and read *Not working* first.
+
+## Anakin Control
+
+A small system app (`AnakinAura/`, package `org.anakin.aura`) for the ROG-specific
+hardware. Open **Anakin Control** from the launcher. Every setting is a persistent
+system property, applied by init and restored at boot, so it can also be scripted
+with root (`setprop ...`).
+
+### Rear logo
+
+On/off, colour wheel, brightness, colour presets. The logo turns off with the screen.
+
+| Property | Values |
+|----------|--------|
+| `persist.vendor.anakin.aura.r` / `.g` / `.b` | 0-255 |
+| `persist.vendor.anakin.aura.mode` | `1` static, `0` off (set this last, it applies the colour) |
+
+### AeroActive Cooler
+
+Clip the cooler on the **side** USB-C port. The phone switches the port to cooler
+mode by itself (`anakin-cooler.sh`); the app shows whether it is connected and the
+fan speed in RPM.
+
+| Property | Values |
+|----------|--------|
+| `persist.vendor.anakin.fan.level` | `0` off, `1`-`4` ASUS presets (duty 50/53/64/67 %), `5` max (100 %) |
+| `persist.vendor.anakin.cooler.light` | `1` the cooler light follows the rear logo colour, `0` off, unset = the cooler's own default effect |
+
+Fan level and light are re-applied every time the cooler is attached. The two
+cooler buttons are not mapped yet.
+
+### Performance profiles
+
+| Profile | CPU (little / big / prime) | GPU |
+|---------|---------------------------|-----|
+| Battery saver | capped at 1.50 / 1.77 / 1.90 GHz | capped at 540 MHz |
+| Stock | schedutil with Qualcomm's lahaina tuning, up to 1.80 / 2.42 / 2.995 GHz | up to 840 MHz |
+| MaxPower | as Stock | up to **850 MHz** (needs the MaxPower kernel, below); 840 MHz on the stock kernel |
+
+Property: `persist.vendor.anakin.perf.profile` = `battery`, `stock` or `maxpower`.
+No profile pins clocks at maximum: the governors still scale down when idle.
+
+The CPU can't be overclocked: its frequency table is programmed by signed
+Qualcomm firmware, and 2.995 GHz is already the prime core's boost step. The
+GPU limit was found on the test unit: 850 MHz is stable, 860-870 MHz hangs the
+GPU's management unit, 900 MHz freezes the phone.
+
+### MaxPower kernel (optional)
+
+`boot-MaxPower.img` on the release page is the same KernelSU kernel built from the
+kernel repo's `lineage-23.2-oc` branch (`anakin_maxpower_defconfig`), with one
+extra 850 MHz GPU step. It is **optional and experimental**; silicon varies, so
+850 MHz may not be stable on every phone. Flash it from the bootloader:
+
+```bash
+fastboot flash boot_a boot-MaxPower.img
+fastboot reboot
+```
+
+Then pick **MaxPower** in Anakin Control. If the phone hangs or reboots under load,
+flash the `boot.img` from the ROM package back the same way.
 
 ## Build
 
