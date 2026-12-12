@@ -14,7 +14,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 
 | Area | Notes |
 |------|-------|
-| Boot / display / touch | 60/90/120/144 Hz modes exposed |
+| Boot / display / touch | 60/120/144 Hz; pick the rate in Anakin Control (Display) or Settings > Display |
 | Mobile data | LTE + 5G NSA confirmed (dual-SIM DSDS config) |
 | Wi-Fi | Works; each phone uses its own factory MAC (`/mnt/vendor/persist/wlan_mac.bin`, as on stock) |
 | Bluetooth | Works |
@@ -47,7 +47,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 ### Untested
 
 Voice calls / VoLTE (test SIM has no voice plan), wired headphones and
-microphones, AirTrigger gestures, back OLED, video hardware decode,
+microphones, AirTrigger gestures, video hardware decode,
 AeroActive Cooler buttons (they reach the kernel as key codes 251/252 but Android doesn't map them yet).
 
 ### Security caveats
@@ -135,6 +135,19 @@ A small system app (`AnakinAura/`, package `org.anakin.aura`) for the ROG-specif
 hardware. Open **Anakin Control** from the launcher. Every setting is a persistent
 system property, applied by init and restored at boot, so it can also be scripted
 with root (`setprop ...`).
+
+### Display
+
+Maximum refresh rate (one entry per panel mode, e.g. 144 / 120 / 60 Hz) and
+"Always run at this rate". Off, the phone drops to a lower rate when the screen
+is idle; on, it stays at the chosen rate (more battery). These are the framework's
+own `peak_refresh_rate` / `min_refresh_rate` settings, so they persist and match
+Settings > Display > Maximum / Minimum refresh rate.
+
+```bash
+adb shell settings put system peak_refresh_rate 120   # cap at 120 Hz
+adb shell settings put system min_refresh_rate 120    # and never drop below it
+```
 
 ### Rear logo
 

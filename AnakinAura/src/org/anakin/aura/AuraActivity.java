@@ -7,8 +7,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemProperties;
+import android.provider.Settings;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -25,6 +27,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.TreeSet;
 
 /**
  * Anakin Control: rear ROG logo + performance profiles.
@@ -32,6 +35,9 @@ import java.nio.file.Paths;
  * Rear logo: Writes the aura_sync LED nodes directly for live
  * feedback and stores the result in persist.vendor.anakin.aura.* so
  * init.anakin.aura.rc restores it at boot.
+ *
+ * Display: writes the framework's peak_refresh_rate / min_refresh_rate
+ * (Settings.System), the same values Settings uses; they persist.
  *
  * Performance: sets persist.vendor.anakin.perf.profile; init.anakin.perf.rc
  * (root) applies the CPU/GPU limits now and at every boot.
@@ -81,6 +87,10 @@ public class AuraActivity extends Activity {
     private Switch mSwitch;
     private View mSwatch;
     private TextView mHex;
+    private RadioGroup mRate;
+    private Switch mRateLock;
+    private TextView mRateStatus;
+    private boolean mRateSyncing;
     private RadioGroup mPerf;
     private TextView mPerfStatus;
     private boolean mPerfSyncing;
@@ -99,6 +109,7 @@ public class AuraActivity extends Activity {
         loadState();
         setContentView(buildUi());
         syncUi();
+        syncRate();
         syncPerf();
         syncFan();
     }
@@ -106,6 +117,7 @@ public class AuraActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (mRate != null) syncRate();
         if (mPerf != null) syncPerf();
         if (mFan != null) syncFan();
     }
@@ -290,6 +302,7 @@ public class AuraActivity extends Activity {
         note.setPadding(0, dp(20), 0, 0);
         col.addView(note);
 
+        buildRateUi(col);
         buildPerfUi(col);
         buildFanUi(col);
 
@@ -389,6 +402,114 @@ public class AuraActivity extends Activity {
             runOnUiThread(() -> mFanStatus.setText(
                     "Connected. Fan: " + rpm + " RPM (tap to refresh)"));
         });
+    }
+
+    // ---- display refresh rate -------------------------------------------
+
+    private static final String PEAK = "peak_refresh_rate";
+    private static final String MIN = "min_refresh_rate";
+
+    /** Refresh rates (Hz, rounded) the panel offers at the current resolution. */
+    private int[] supportedRates() {
+        Display d = getDisplay();
+        Display.Mode cur = d.getMode();
+        TreeSet<Integer> rates = new TreeSet<>();
+        for (Display.Mode m : d.getSupportedModes()) {
+            if (m.getPhysicalWidth() == cur.getPhysicalWidth()
+                    && m.getPhysicalHeight() == cur.getPhysicalHeight()) {
+                rates.add(Math.round(m.getRefreshRate()));
+            }
+        }
+        int[] out = new int[rates.size()];
+        int i = 0;
+        for (Integer r : rates.descendingSet()) out[i++] = r;
+        return out;
+    }
+
+    private void buildRateUi(LinearLayout col) {
+        TextView title = new TextView(this);
+        title.setText("Display");
+        title.setTextSize(22);
+        title.setPadding(0, dp(32), 0, dp(8));
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText("Maximum refresh rate");
+        sub.setPadding(0, 0, 0, dp(4));
+        col.addView(sub);
+
+        mRate = new RadioGroup(this);
+        for (int r : supportedRates()) {
+            RadioButton rb = new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setTag(r);
+            rb.setText(r + " Hz");
+            rb.setPadding(dp(8), dp(6), 0, dp(6));
+            mRate.addView(rb);
+        }
+        mRate.setOnCheckedChangeListener((g, id) -> {
+            if (mRateSyncing || id == View.NO_ID) return;
+            applyRate();
+        });
+        col.addView(mRate);
+
+        LinearLayout lockRow = new LinearLayout(this);
+        lockRow.setGravity(Gravity.CENTER_VERTICAL);
+        lockRow.setPadding(0, dp(12), 0, 0);
+        TextView lockLabel = new TextView(this);
+        lockLabel.setText("Always run at this rate\n(off: drops to a lower rate when the "
+                + "screen is idle, saving battery)");
+        lockRow.addView(lockLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        mRateLock = new Switch(this);
+        mRateLock.setOnCheckedChangeListener((v, checked) -> {
+            if (mRateSyncing) return;
+            applyRate();
+        });
+        lockRow.addView(mRateLock);
+        col.addView(lockRow);
+
+        mRateStatus = new TextView(this);
+        mRateStatus.setTextSize(12);
+        mRateStatus.setAlpha(0.7f);
+        mRateStatus.setPadding(0, dp(8), 0, 0);
+        col.addView(mRateStatus);
+    }
+
+    private void applyRate() {
+        int id = mRate.getCheckedRadioButtonId();
+        if (id == View.NO_ID) return;
+        int r = (Integer) mRate.findViewById(id).getTag();
+        try {
+            Settings.System.putFloat(getContentResolver(), PEAK, r);
+            Settings.System.putFloat(getContentResolver(), MIN, mRateLock.isChecked() ? r : 0f);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "setting refresh rate failed", e);
+            Toast.makeText(this, "Could not set refresh rate: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+        mIo.postDelayed(() -> runOnUiThread(this::syncRate), 500);
+    }
+
+    private void syncRate() {
+        int[] rates = supportedRates();
+        int top = rates.length > 0 ? rates[0] : 60;
+        float peak = Settings.System.getFloat(getContentResolver(), PEAK, top);
+        float min = Settings.System.getFloat(getContentResolver(), MIN, 0f);
+        // "Force peak refresh rate" in Developer options stores infinity.
+        if (Float.isInfinite(peak) || peak <= 0 || peak > top) peak = top;
+        int sel = rates.length > 0 ? rates[rates.length - 1] : top;
+        for (int r : rates) {
+            if (r <= Math.round(peak)) { sel = r; break; }
+        }
+        mRateSyncing = true;
+        for (int i = 0; i < mRate.getChildCount(); i++) {
+            View v = mRate.getChildAt(i);
+            if (((Integer) v.getTag()) == sel) mRate.check(v.getId());
+        }
+        mRateLock.setChecked(Float.isInfinite(min) || Math.round(min) >= sel);
+        mRateSyncing = false;
+        mRateStatus.setText("Now running at "
+                + Math.round(getDisplay().getMode().getRefreshRate()) + " Hz");
     }
 
     // ---- performance ----------------------------------------------------
