@@ -14,7 +14,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 
 | Area | Notes |
 |------|-------|
-| Boot / display / touch | 60/120/144 Hz; pick the rate in Anakin Control (Display) or Settings > Display |
+| Boot / display / touch | 60/90/120/144 Hz; pick the rate in Anakin Control (Display) or Settings > Display |
 | Mobile data | LTE + 5G NSA confirmed (dual-SIM DSDS config) |
 | Wi-Fi | Works; each phone uses its own factory MAC (`/mnt/vendor/persist/wlan_mac.bin`, as on stock) |
 | Bluetooth | Works |
@@ -138,11 +138,13 @@ with root (`setprop ...`).
 
 ### Display
 
-Maximum refresh rate (one entry per panel mode, e.g. 144 / 120 / 60 Hz) and
+Maximum refresh rate (one entry per panel mode, 144 / 120 / 90 / 60 Hz) and
 "Always run at this rate". Off, the phone drops to a lower rate when the screen
 is idle; on, it stays at the chosen rate (more battery). These are the framework's
 own `peak_refresh_rate` / `min_refresh_rate` settings, so they persist and match
 Settings > Display > Maximum / Minimum refresh rate.
+
+**Alpha 1:** adaptive mode is stuck at 60 Hz (a framework default caps it; fixed in the next build), so turn on "Always run at this rate" to get 90/120/144 Hz.
 
 ```bash
 adb shell settings put system peak_refresh_rate 120   # cap at 120 Hz

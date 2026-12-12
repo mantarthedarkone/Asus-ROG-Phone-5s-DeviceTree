@@ -47,4 +47,10 @@
         <item>225</item>
         <item>255</item>
     </integer-array>
+
+    <!-- Panel modes are 60/90/120/144. AOSP's default (60) adds a low-priority
+         vote that caps rendering at 60 Hz unless the user locks a minimum rate,
+         so adaptive mode never goes above 60. 0 = no cap; default peak 144. -->
+    <integer name="config_defaultRefreshRate">0</integer>
+    <integer name="config_defaultPeakRefreshRate">144</integer>
 </resources>
