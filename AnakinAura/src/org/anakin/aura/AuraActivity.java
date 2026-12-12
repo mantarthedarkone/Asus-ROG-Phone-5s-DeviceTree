@@ -12,6 +12,8 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -21,11 +23,18 @@ import android.widget.Toast;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 /**
- * Rear ROG logo control. Writes the aura_sync LED nodes directly for live
+ * Anakin Control: rear ROG logo + performance profiles.
+ *
+ * Rear logo: Writes the aura_sync LED nodes directly for live
  * feedback and stores the result in persist.vendor.anakin.aura.* so
  * init.anakin.aura.rc restores it at boot.
+ *
+ * Performance: sets persist.vendor.anakin.perf.profile; init.anakin.perf.rc
+ * (root) applies the CPU/GPU limits now and at every boot.
  */
 public class AuraActivity extends Activity {
     private static final String TAG = "AnakinAura";
@@ -33,6 +42,20 @@ public class AuraActivity extends Activity {
     private static final String PROP = "persist.vendor.anakin.aura.";
     private static final int MODE_OFF = 0, MODE_STATIC = 1;
     private static final long LIVE_DELAY_MS = 40;
+
+    private static final String PERF_PROP = "persist.vendor.anakin.perf.profile";
+    private static final String[] PERF_IDS = {"battery", "stock", "maxpower"};
+    private static final String[] PERF_TITLES = {
+        "Battery saver", "Stock", "MaxPower (overclock)",
+    };
+    private static final String[] PERF_DESC = {
+        "CPU capped at 1.50 / 1.77 / 1.90 GHz, GPU at 540 MHz",
+        "Factory clocks: CPU up to 1.80 / 2.42 / 2.995 GHz, GPU 840 MHz",
+        "GPU up to 900 MHz. Needs the IAmTheDarkOne-MaxPower kernel. More heat and "
+            + "battery drain; thermal limits still apply",
+    };
+    private static final String GPU = "/sys/class/kgsl/kgsl-3d0/";
+    private static final String CPU = "/sys/devices/system/cpu/cpufreq/policy";
 
     private static final int[] PRESETS = {
         0xFFFF0000, 0xFFFF6000, 0xFFFFD000, 0xFF00FF00,
@@ -52,6 +75,9 @@ public class AuraActivity extends Activity {
     private Switch mSwitch;
     private View mSwatch;
     private TextView mHex;
+    private RadioGroup mPerf;
+    private TextView mPerfStatus;
+    private boolean mPerfSyncing;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -63,6 +89,13 @@ public class AuraActivity extends Activity {
         loadState();
         setContentView(buildUi());
         syncUi();
+        syncPerf();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (mPerf != null) syncPerf();
     }
 
     @Override
@@ -245,9 +278,113 @@ public class AuraActivity extends Activity {
         note.setPadding(0, dp(20), 0, 0);
         col.addView(note);
 
+        buildPerfUi(col);
+
         ScrollView scroll = new ScrollView(this);
         scroll.addView(col);
         return scroll;
+    }
+
+    // ---- performance ----------------------------------------------------
+
+    private void buildPerfUi(LinearLayout col) {
+        TextView title = new TextView(this);
+        title.setText("Performance");
+        title.setTextSize(22);
+        title.setPadding(0, dp(32), 0, dp(8));
+        col.addView(title);
+
+        mPerf = new RadioGroup(this);
+        boolean oc = gpuHas900();
+        for (int i = 0; i < PERF_IDS.length; i++) {
+            RadioButton rb = new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setTag(PERF_IDS[i]);
+            rb.setText(PERF_TITLES[i] + "\n" + PERF_DESC[i]);
+            rb.setPadding(dp(8), dp(8), 0, dp(8));
+            if ("maxpower".equals(PERF_IDS[i]) && !oc) {
+                rb.setEnabled(false);
+                rb.setText(PERF_TITLES[i] + "\nNot available: the running kernel has no "
+                        + "900 MHz GPU level (install the IAmTheDarkOne-MaxPower kernel)");
+            }
+            mPerf.addView(rb);
+        }
+        mPerf.setOnCheckedChangeListener((g, id) -> {
+            if (mPerfSyncing || id == View.NO_ID) return;
+            String profile = (String) g.findViewById(id).getTag();
+            setProfile(profile);
+        });
+        col.addView(mPerf);
+
+        mPerfStatus = new TextView(this);
+        mPerfStatus.setTextSize(12);
+        mPerfStatus.setAlpha(0.7f);
+        mPerfStatus.setPadding(0, dp(12), 0, 0);
+        col.addView(mPerfStatus);
+    }
+
+    private void setProfile(String profile) {
+        try {
+            SystemProperties.set(PERF_PROP, profile);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "setting " + PERF_PROP + " failed", e);
+            Toast.makeText(this, "Could not set profile: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        if ("maxpower".equals(profile)) {
+            Toast.makeText(this, "Overclock on: expect more heat and battery drain",
+                    Toast.LENGTH_SHORT).show();
+        }
+        // init applies the limits asynchronously; refresh the readout shortly.
+        mIo.postDelayed(() -> runOnUiThread(this::syncPerf), 600);
+    }
+
+    private void syncPerf() {
+        String cur = SystemProperties.get(PERF_PROP, "");
+        mPerfSyncing = true;
+        mPerf.clearCheck();
+        for (int i = 0; i < mPerf.getChildCount(); i++) {
+            View v = mPerf.getChildAt(i);
+            if (cur.equals(v.getTag())) mPerf.check(v.getId());
+        }
+        mPerfSyncing = false;
+
+        String kernel = read("/proc/sys/kernel/osrelease");
+        mPerfStatus.setText("Kernel: " + kernel
+                + "\nCPU max: " + ghz(CPU + "0/scaling_max_freq") + " / "
+                + ghz(CPU + "4/scaling_max_freq") + " / " + ghz(CPU + "7/scaling_max_freq")
+                + " GHz\nGPU max: " + mhz(GPU + "max_gpuclk") + " MHz"
+                + (cur.isEmpty() ? "\nNo profile set (kernel defaults)" : ""));
+    }
+
+    private boolean gpuHas900() {
+        return read(GPU + "gpu_available_frequencies").contains("900000000");
+    }
+
+    private static String read(String path) {
+        try {
+            return new String(Files.readAllBytes(Paths.get(path)),
+                    StandardCharsets.US_ASCII).trim();
+        } catch (IOException e) {
+            return "?";
+        }
+    }
+
+    private static String ghz(String path) {
+        try {
+            return String.format("%.2f", Long.parseLong(read(path)) / 1e6);
+        } catch (NumberFormatException e) {
+            return "?";
+        }
+    }
+
+    private static String mhz(String path) {
+        try {
+            return Long.toString(Long.parseLong(read(path)) / 1000000);
+        } catch (NumberFormatException e) {
+            return "?";
+        }
     }
 
     private void syncUi() {
