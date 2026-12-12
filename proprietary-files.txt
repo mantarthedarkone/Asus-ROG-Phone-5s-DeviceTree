@@ -50,6 +50,8 @@ vendor/bin/init.class_main.sh;EXTRACT_ONLY
 vendor/bin/init.qcom.sh;EXTRACT_ONLY
 vendor/bin/init.qcom.early_boot.sh;EXTRACT_ONLY
 vendor/bin/init.qcom.post_boot.sh;EXTRACT_ONLY
+vendor/bin/init.kernel.post_boot.sh;EXTRACT_ONLY
+vendor/bin/init.kernel.post_boot-lahaina.sh;EXTRACT_ONLY
 vendor/bin/init.qcom.class_core.sh;EXTRACT_ONLY
 vendor/bin/init.qcom.efs.sync.sh;EXTRACT_ONLY
 vendor/etc/data/dsi_config.xml;EXTRACT_ONLY

@@ -46,13 +46,13 @@ public class AuraActivity extends Activity {
     private static final String PERF_PROP = "persist.vendor.anakin.perf.profile";
     private static final String[] PERF_IDS = {"battery", "stock", "maxpower"};
     private static final String[] PERF_TITLES = {
-        "Battery saver", "Stock", "MaxPower (overclock)",
+        "Battery saver", "Stock", "MaxPower",
     };
     private static final String[] PERF_DESC = {
         "CPU capped at 1.50 / 1.77 / 1.90 GHz, GPU at 540 MHz",
-        "Factory clocks: CPU up to 1.80 / 2.42 / 2.995 GHz, GPU 840 MHz",
-        "GPU up to 850 MHz. Needs the IAmTheDarkOne-MaxPower kernel. More heat and "
-            + "battery drain; thermal limits still apply",
+        "Factory behaviour: CPU scales up to 1.80 / 2.42 / 2.995 GHz, GPU up to 840 MHz",
+        "GPU up to 850 MHz (needs the IAmTheDarkOne-MaxPower kernel); CPU as Stock. "
+            + "More heat and battery drain under GPU load; thermal limits still apply",
     };
     private static final String GPU = "/sys/class/kgsl/kgsl-3d0/";
     private static final String CPU = "/sys/devices/system/cpu/cpufreq/policy";
@@ -303,9 +303,8 @@ public class AuraActivity extends Activity {
             rb.setText(PERF_TITLES[i] + "\n" + PERF_DESC[i]);
             rb.setPadding(dp(8), dp(8), 0, dp(8));
             if ("maxpower".equals(PERF_IDS[i]) && !oc) {
-                rb.setEnabled(false);
-                rb.setText(PERF_TITLES[i] + "\nNot available: the running kernel has no "
-                        + "GPU level above 840 MHz (install the IAmTheDarkOne-MaxPower kernel)");
+                rb.setText(PERF_TITLES[i] + "\n" + PERF_DESC[i]
+                        + "\nThis kernel has no GPU level above 840 MHz, so the GPU stays at 840.");
             }
             mPerf.addView(rb);
         }

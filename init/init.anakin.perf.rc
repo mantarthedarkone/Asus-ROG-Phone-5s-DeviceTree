@@ -1,25 +1,36 @@
 # Performance profiles (set from the Anakin Control app, or with root):
 #   setprop persist.vendor.anakin.perf.profile battery|stock|maxpower
 # battery:  caps CPU clusters and GPU for battery life
-# stock:    factory maximums (GPU 840 MHz)
-# maxpower: GPU 850 MHz; needs the IAmTheDarkOne-MaxPower kernel, otherwise
-#           this equals stock
-# Unset: nothing is written and the kernel defaults apply.
-# scaling_max_freq above the hardware maximum is clamped to it by cpufreq.
+# stock:    factory limits; schedutil scales from Qualcomm's lahaina minimums
+# maxpower: stock CPU scaling (the CPU table comes from firmware and is
+#           already exposed in full) and GPU 850 MHz (needs the
+#           IAmTheDarkOne-MaxPower kernel; otherwise the GPU stays at 840).
+# Unset: nothing is written and the kernel/post_boot defaults apply.
+# scaling_max/min_freq values outside the table are clamped by cpufreq.
+# Minimums are written before maximums so min never exceeds max.
 
 on property:persist.vendor.anakin.perf.profile=battery
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 691200
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 0
+    write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 0
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1497600
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1766400
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 1900800
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 540000000
 
 on property:persist.vendor.anakin.perf.profile=stock
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 691200
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 0
+    write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 0
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 9999999
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 840000000
 
 on property:persist.vendor.anakin.perf.profile=maxpower
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 691200
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 0
+    write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 0
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 9999999
