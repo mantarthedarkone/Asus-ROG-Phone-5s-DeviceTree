@@ -55,6 +55,12 @@ public class AuraActivity extends Activity {
             + "More heat and battery drain under GPU load; thermal limits still apply",
     };
     private static final String GPU = "/sys/class/kgsl/kgsl-3d0/";
+    private static final String COOLER = "/sys/class/leds/aura_inbox/";
+    private static final String FAN_PROP = "persist.vendor.anakin.fan.level";
+    private static final String COOLER_LIGHT_PROP = "persist.vendor.anakin.cooler.light";
+    private static final String[] FAN_TITLES = {
+        "Off", "Level 1 (50%)", "Level 2 (53%)", "Level 3 (64%)", "Level 4 (67%)", "Max (100%)",
+    };
     private static final String CPU = "/sys/devices/system/cpu/cpufreq/policy";
 
     private static final int[] PRESETS = {
@@ -78,6 +84,10 @@ public class AuraActivity extends Activity {
     private RadioGroup mPerf;
     private TextView mPerfStatus;
     private boolean mPerfSyncing;
+    private RadioGroup mFan;
+    private Switch mCoolerLight;
+    private TextView mFanStatus;
+    private boolean mFanSyncing;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -90,12 +100,14 @@ public class AuraActivity extends Activity {
         setContentView(buildUi());
         syncUi();
         syncPerf();
+        syncFan();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (mPerf != null) syncPerf();
+        if (mFan != null) syncFan();
     }
 
     @Override
@@ -279,10 +291,104 @@ public class AuraActivity extends Activity {
         col.addView(note);
 
         buildPerfUi(col);
+        buildFanUi(col);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(col);
         return scroll;
+    }
+
+    // ---- AeroActive Cooler ----------------------------------------------
+
+    private void buildFanUi(LinearLayout col) {
+        TextView title = new TextView(this);
+        title.setText("AeroActive Cooler");
+        title.setTextSize(22);
+        title.setPadding(0, dp(32), 0, dp(4));
+        col.addView(title);
+
+        mFanStatus = new TextView(this);
+        mFanStatus.setTextSize(12);
+        mFanStatus.setAlpha(0.7f);
+        mFanStatus.setPadding(0, 0, 0, dp(8));
+        mFanStatus.setOnClickListener(v -> syncFan());
+        col.addView(mFanStatus);
+
+        mFan = new RadioGroup(this);
+        for (int i = 0; i < FAN_TITLES.length; i++) {
+            RadioButton rb = new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setTag(Integer.toString(i));
+            rb.setText(FAN_TITLES[i]);
+            rb.setPadding(dp(8), dp(6), 0, dp(6));
+            mFan.addView(rb);
+        }
+        mFan.setOnCheckedChangeListener((g, id) -> {
+            if (mFanSyncing || id == View.NO_ID) return;
+            String level = (String) g.findViewById(id).getTag();
+            try {
+                SystemProperties.set(FAN_PROP, level);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "setting " + FAN_PROP + " failed", e);
+                Toast.makeText(this, "Could not set fan: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            // The driver needs ~0.5 s per change; read the RPM after it settles.
+            mIo.postDelayed(() -> runOnUiThread(this::syncFan), 2500);
+        });
+        col.addView(mFan);
+
+        LinearLayout lightRow = new LinearLayout(this);
+        lightRow.setGravity(Gravity.CENTER_VERTICAL);
+        lightRow.setPadding(0, dp(12), 0, 0);
+        TextView lightLabel = new TextView(this);
+        lightLabel.setText("Cooler light matches the rear logo");
+        lightRow.addView(lightLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        mCoolerLight = new Switch(this);
+        mCoolerLight.setOnCheckedChangeListener((v, checked) -> {
+            if (mFanSyncing) return;
+            try {
+                SystemProperties.set(COOLER_LIGHT_PROP, checked ? "1" : "0");
+            } catch (RuntimeException e) {
+                Log.w(TAG, "setting " + COOLER_LIGHT_PROP + " failed", e);
+            }
+        });
+        lightRow.addView(mCoolerLight);
+        col.addView(lightRow);
+
+        TextView note = new TextView(this);
+        note.setText("Fan level and light are remembered and applied whenever the cooler "
+                + "is attached. Cooler buttons: not mapped yet.");
+        note.setTextSize(12);
+        note.setAlpha(0.6f);
+        note.setPadding(0, dp(8), 0, 0);
+        col.addView(note);
+    }
+
+    private void syncFan() {
+        String cur = SystemProperties.get(FAN_PROP, "");
+        mFanSyncing = true;
+        mFan.clearCheck();
+        for (int i = 0; i < mFan.getChildCount(); i++) {
+            View v = mFan.getChildAt(i);
+            if (cur.equals(v.getTag())) mFan.check(v.getId());
+        }
+        mCoolerLight.setChecked("1".equals(SystemProperties.get(COOLER_LIGHT_PROP, "")));
+        mFanSyncing = false;
+
+        boolean attached = new java.io.File(COOLER + "fan_enable").exists();
+        mFan.setAlpha(attached ? 1f : 0.6f);
+        if (!attached) {
+            mFanStatus.setText("Not connected (attach the cooler to the side USB-C port)");
+            return;
+        }
+        mFanStatus.setText("Connected, reading fan speed...");
+        mIo.post(() -> {
+            String rpm = read(COOLER + "fan_rpm");
+            runOnUiThread(() -> mFanStatus.setText(
+                    "Connected. Fan: " + rpm + " RPM (tap to refresh)"));
+        });
     }
 
     // ---- performance ----------------------------------------------------

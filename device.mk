@@ -356,6 +356,8 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/init.soft-keymint.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.soft-keymint.rc \
     $(LOCAL_PATH)/init/init.anakin.aura.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.aura.rc \
     $(LOCAL_PATH)/init/init.anakin.perf.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.perf.rc \
+    $(LOCAL_PATH)/init/init.anakin.cooler.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.cooler.rc \
+    $(LOCAL_PATH)/rootdir/bin/anakin-cooler.sh:$(TARGET_COPY_OUT_VENDOR)/bin/anakin-cooler.sh \
     $(LOCAL_PATH)/init/init.boot-breadcrumbs.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.boot-breadcrumbs.rc
 
 TARGET_SURFACEFLINGER_UDFPS_LIB := //$(LOCAL_PATH):libudfps_extension.anakin

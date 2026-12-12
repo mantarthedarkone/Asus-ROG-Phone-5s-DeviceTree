@@ -1,0 +1,41 @@
+# AeroActive Cooler (side-port USB HID, kernel driver rog5_inbox).
+# Fan level from the Anakin Control app, or with root:
+#   setprop persist.vendor.anakin.fan.level 0|1|2|3|4|5
+#   0 = off, 1-4 = ASUS presets (duty 127/135/163/171 of 255), 5 = max (255)
+# anakin-cooler.sh switches cooler mode on attach and re-applies fan + light.
+
+on property:persist.vendor.anakin.fan.level=*
+    write /sys/class/leds/aura_inbox/inbox_user_type ${persist.vendor.anakin.fan.level}
+
+on property:persist.vendor.anakin.fan.level=5
+    write /sys/class/leds/aura_inbox/fan_rpm 255
+    write /sys/class/leds/aura_inbox/fan_enable 1
+
+service vendor.anakin-cooler /vendor/bin/anakin-cooler.sh
+    class late_start
+    user root
+    group root system
+    oneshot
+
+on property:sys.boot_completed=1
+    start vendor.anakin-cooler
+
+# Cooler light: follows the rear logo colour when
+#   persist.vendor.anakin.cooler.light=1 (0 = off; unset = cooler default effect)
+on property:persist.vendor.anakin.cooler.light=1
+    write /sys/class/leds/aura_inbox/red_pwm ${persist.vendor.anakin.aura.r:-255}
+    write /sys/class/leds/aura_inbox/green_pwm ${persist.vendor.anakin.aura.g:-0}
+    write /sys/class/leds/aura_inbox/blue_pwm ${persist.vendor.anakin.aura.b:-0}
+    write /sys/class/leds/aura_inbox/mode ${persist.vendor.anakin.aura.mode:-1}
+    write /sys/class/leds/aura_inbox/apply 1
+
+on property:persist.vendor.anakin.aura.mode=* && property:persist.vendor.anakin.cooler.light=1
+    write /sys/class/leds/aura_inbox/red_pwm ${persist.vendor.anakin.aura.r:-255}
+    write /sys/class/leds/aura_inbox/green_pwm ${persist.vendor.anakin.aura.g:-0}
+    write /sys/class/leds/aura_inbox/blue_pwm ${persist.vendor.anakin.aura.b:-0}
+    write /sys/class/leds/aura_inbox/mode ${persist.vendor.anakin.aura.mode}
+    write /sys/class/leds/aura_inbox/apply 1
+
+on property:persist.vendor.anakin.cooler.light=0
+    write /sys/class/leds/aura_inbox/mode 0
+    write /sys/class/leds/aura_inbox/apply 1
