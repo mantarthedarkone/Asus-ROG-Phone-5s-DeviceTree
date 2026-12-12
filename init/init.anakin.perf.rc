@@ -2,7 +2,7 @@
 #   setprop persist.vendor.anakin.perf.profile battery|stock|maxpower
 # battery:  caps CPU clusters and GPU for battery life
 # stock:    factory maximums (GPU 840 MHz)
-# maxpower: GPU 900 MHz; needs the IAmTheDarkOne-MaxPower kernel, otherwise
+# maxpower: GPU 850 MHz; needs the IAmTheDarkOne-MaxPower kernel, otherwise
 #           this equals stock
 # Unset: nothing is written and the kernel defaults apply.
 # scaling_max_freq above the hardware maximum is clamped to it by cpufreq.
@@ -24,6 +24,6 @@ on property:persist.vendor.anakin.perf.profile=maxpower
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 9999999
     # kgsl only accepts exact table frequencies: set 840 first (always valid),
-    # then 900 (accepted only by the MaxPower kernel).
+    # then 850 (accepted only by the MaxPower kernel).
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 840000000
-    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 900000000
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 850000000

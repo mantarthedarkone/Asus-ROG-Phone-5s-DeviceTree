@@ -28,7 +28,8 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | Sensors | Stock Qualcomm SEE sensor stack (`sensors-blobs.mk`): 32 sensors incl. light, proximity, accel/gyro, grip (AirTrigger hardware) |
 | Auto-brightness | Adaptive brightness via the ASUS light sensor (generic curve, to be tuned) |
 | SMS | Send/receive confirmed |
-| Rear RGB logo | **Rear Light** app (`AnakinAura`): on/off, colour wheel, brightness, presets; restored at boot. Also scriptable via `persist.vendor.anakin.aura.r/g/b` then `.mode` (1 = static, 0 = off). Turns off with the screen |
+| Rear RGB logo | **Anakin Control** app (`AnakinAura`): on/off, colour wheel, brightness, presets; restored at boot. Also scriptable via `persist.vendor.anakin.aura.r/g/b` then `.mode` (1 = static, 0 = off). Turns off with the screen |
+| Performance profiles | **Anakin Control** app: Battery saver (CPU 1.50/1.77/1.90 GHz, GPU 540 MHz), Stock, MaxPower (GPU 850 MHz, needs the IAmTheDarkOne-MaxPower kernel). Also `setprop persist.vendor.anakin.perf.profile battery\|stock\|maxpower` (root); applied by `init.anakin.perf.rc` and restored at boot |
 
 ### Not working
 
