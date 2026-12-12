@@ -62,8 +62,10 @@ WIFI_FIRMWARE_SYMLINKS := $(TARGET_OUT_VENDOR)/firmware/wlan/qca_cld
 $(WIFI_FIRMWARE_SYMLINKS): $(LOCAL_INSTALLED_MODULE)
 	@echo "Creating WiFi firmware symlinks: $@"
 	@mkdir -p $@
-	# wlan_mac.bin is a real file from device.mk PRODUCT_COPY_FILES; a
-	# /vendor/factory symlink here made that cp follow a dangling link.
+	# Per-device MAC from the factory persist file, as on stock.
+	@mkdir -p $@/wlan
+	$(hide) ln -sf /vendor/factory/wlan_mac.bin $@/wlan_mac.bin
+	$(hide) ln -sf /vendor/factory/wlan_mac.bin $@/wlan/wlan_mac.bin
 	$(hide) ln -sf /vendor/firmware/wlan/qca_cld/wlan/WCNSS_qcom_cfg.ini $@/WCNSS_qcom_cfg.ini
 
 ALL_DEFAULT_INSTALLED_MODULES += \

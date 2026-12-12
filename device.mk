@@ -207,10 +207,10 @@ PRODUCT_PACKAGES += \
     libacdbrtac \
     libadiertac
 
-# Wi-Fi: stock libwifi-hal + AOSP wpa_supplicant; real wlan_mac.bin (not factory symlink).
+# Wi-Fi: stock libwifi-hal + AOSP wpa_supplicant. wlan_mac.bin is a symlink to
+# each phone's own factory file (/vendor/factory -> /mnt/vendor/persist), made in
+# Android.mk, so no MAC address ships in the build.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan/wlan_mac.bin \
-    $(LOCAL_PATH)/wifi/wlan_mac.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/wlan_mac.bin \
     $(LOCAL_PATH)/init/init.anakin.wifi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.anakin.wifi.rc \
     vendor/asus/anakin/proprietary/vendor/etc/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
     vendor/asus/anakin/proprietary/vendor/etc/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
