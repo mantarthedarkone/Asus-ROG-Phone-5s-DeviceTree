@@ -84,6 +84,16 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.vulkan=adreno \
     ro.opengles.version=196610
 
+# SurfaceFlinger timers (2026-12-12). Without an idle timer, adaptive mode
+# (min_refresh_rate 0) never drops below the peak rate on a static screen.
+# Idle: drop to the lowest allowed mode after 80 ms without new frames;
+# touch: go back to the peak for 200 ms on touch; power: peak for 1 s after
+# screen on. Values from display.mk, which is not included in the build.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.surface_flinger.set_idle_timer_ms=80 \
+    ro.surface_flinger.set_touch_timer_ms=200 \
+    ro.surface_flinger.set_display_power_timer_ms=1000
+
 # Radio defaults (2026-12-09), matching stock vendor:
 # - mobiledata=true: LineageOS otherwise defaults mobile data OFF (no LTE/5G data).
 # - default_network 26 = NR/LTE/... (without it Android allowed only 2G/3G: HSPA).

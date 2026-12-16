@@ -1,4 +1,7 @@
 #
+# NOT INCLUDED in the build (reference only). The SurfaceFlinger timers were
+# moved into device.mk on 2026-12-12; the rest is untested.
+#
 # Display: 144 Hz peak refresh + auto-brightness (stock panel NT36672E FHD+)
 #
 # Stock dump (anakin-dump/buildinfo/display_info.txt):
