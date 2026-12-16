@@ -33,7 +33,7 @@ Tested on a ZS676KS (a Canadian carrier) with stock modem firmware **WW-33.0210.
 | SMS | Send/receive confirmed |
 | Rear RGB logo | **Anakin Control** app, see [Anakin Control](#anakin-control) |
 | AeroActive Cooler | Fan (off / 4 ASUS levels / max, live RPM) and cooler light, from **Anakin Control**. Cooler buttons not mapped yet |
-| Performance profiles | Battery saver / Stock / MaxPower in **Anakin Control** |
+| Performance profiles | Battery saver / Stock / MaxPower / Fastest in **Anakin Control** |
 
 ### Not working
 
@@ -144,8 +144,6 @@ is idle; on, it stays at the chosen rate (more battery). These are the framework
 own `peak_refresh_rate` / `min_refresh_rate` settings, so they persist and match
 Settings > Display > Maximum / Minimum refresh rate.
 
-**Alpha 1:** adaptive mode is stuck at 60 Hz (a framework default caps it; fixed in the next build), so turn on "Always run at this rate" to get 90/120/144 Hz.
-
 ```bash
 adb shell settings put system peak_refresh_rate 120   # cap at 120 Hz
 adb shell settings put system min_refresh_rate 120    # and never drop below it
@@ -181,9 +179,13 @@ cooler buttons are not mapped yet.
 | Battery saver | capped at 1.50 / 1.77 / 1.90 GHz | capped at 540 MHz |
 | Stock | schedutil with Qualcomm's lahaina tuning, up to 1.80 / 2.42 / 2.995 GHz | up to 840 MHz |
 | MaxPower | as Stock | up to **850 MHz** (needs the MaxPower kernel, below); 840 MHz on the stock kernel |
+| Fastest | **pinned** at 1.80 / 2.42 / 2.995 GHz, all 8 cores kept online | **pinned** at the top level (850 MHz with MaxPower, else 840) |
 
-Property: `persist.vendor.anakin.perf.profile` = `battery`, `stock` or `maxpower`.
-No profile pins clocks at maximum: the governors still scale down when idle.
+Property: `persist.vendor.anakin.perf.profile` = `battery`, `stock`, `maxpower` or `fastest`.
+Only **Fastest** pins the clocks: it never clocks down, even idle, so it drains the
+battery and heats the phone fast. Use it plugged in or for gaming sessions.
+The other profiles let the governors scale down when idle. Thermal limits still apply
+to all of them.
 
 The CPU can't be overclocked: its frequency table is programmed by signed
 Qualcomm firmware, and 2.995 GHz is already the prime core's boost step. The

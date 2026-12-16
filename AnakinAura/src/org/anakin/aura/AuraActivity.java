@@ -50,15 +50,18 @@ public class AuraActivity extends Activity {
     private static final long LIVE_DELAY_MS = 40;
 
     private static final String PERF_PROP = "persist.vendor.anakin.perf.profile";
-    private static final String[] PERF_IDS = {"battery", "stock", "maxpower"};
+    private static final String[] PERF_IDS = {"battery", "stock", "maxpower", "fastest"};
     private static final String[] PERF_TITLES = {
-        "Battery saver", "Stock", "MaxPower",
+        "Battery saver", "Stock", "MaxPower", "Fastest",
     };
     private static final String[] PERF_DESC = {
         "CPU capped at 1.50 / 1.77 / 1.90 GHz, GPU at 540 MHz",
         "Factory behaviour: CPU scales up to 1.80 / 2.42 / 2.995 GHz, GPU up to 840 MHz",
         "GPU up to 850 MHz (needs the IAmTheDarkOne-MaxPower kernel); CPU as Stock. "
             + "More heat and battery drain under GPU load; thermal limits still apply",
+        "Every core pinned at full speed (1.80 / 2.42 / 2.995 GHz), all cores online, "
+            + "GPU pinned at its top level. Fastest response, but heavy battery drain and heat "
+            + "even when idle; thermal limits still apply",
     };
     private static final String GPU = "/sys/class/kgsl/kgsl-3d0/";
     private static final String COOLER = "/sys/class/leds/aura_inbox/";
@@ -214,6 +217,7 @@ public class AuraActivity extends Activity {
         title.setTextSize(22);
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         mSwitch = new Switch(this);
+        mSwitch.setText("Light  ");
         mSwitch.setOnCheckedChangeListener((v, checked) -> {
             if (checked == mOn) return;
             mOn = checked;
@@ -295,11 +299,31 @@ public class AuraActivity extends Activity {
         }
         col.addView(row);
 
+        LinearLayout keepRow = new LinearLayout(this);
+        keepRow.setGravity(Gravity.CENTER_VERTICAL);
+        keepRow.setPadding(0, dp(16), 0, 0);
+        TextView keepLabel = new TextView(this);
+        keepLabel.setText("Keep the logo lit while the screen is off");
+        keepRow.addView(keepLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        Switch keep = new Switch(this);
+        keep.setChecked(SystemProperties.getBoolean(AuraApp.KEEP_PROP, false));
+        keep.setOnCheckedChangeListener((v, checked) -> {
+            try {
+                SystemProperties.set(AuraApp.KEEP_PROP, checked ? "1" : "0");
+            } catch (RuntimeException e) {
+                Log.w(TAG, "setting " + AuraApp.KEEP_PROP + " failed", e);
+            }
+        });
+        keepRow.addView(keep);
+        col.addView(keepRow);
+
         TextView note = new TextView(this);
-        note.setText("The logo turns off with the screen and comes back when it wakes.");
+        note.setText("Turn Light off to switch the logo off completely; picking a colour or "
+                + "preset turns it back on. Unless kept lit, the logo also switches off with "
+                + "the screen and comes back when it wakes (a lit logo costs battery all night).");
         note.setTextSize(12);
         note.setAlpha(0.6f);
-        note.setPadding(0, dp(20), 0, 0);
+        note.setPadding(0, dp(8), 0, 0);
         col.addView(note);
 
         buildRateUi(col);
@@ -558,7 +582,10 @@ public class AuraActivity extends Activity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        if ("maxpower".equals(profile)) {
+        if ("fastest".equals(profile)) {
+            Toast.makeText(this, "Everything pinned at max: this drains the battery fast",
+                    Toast.LENGTH_LONG).show();
+        } else if ("maxpower".equals(profile)) {
             Toast.makeText(this, "Overclock on: expect more heat and battery drain",
                     Toast.LENGTH_SHORT).show();
         }
@@ -580,7 +607,10 @@ public class AuraActivity extends Activity {
         mPerfStatus.setText("Kernel: " + kernel
                 + "\nCPU max: " + ghz(CPU + "0/scaling_max_freq") + " / "
                 + ghz(CPU + "4/scaling_max_freq") + " / " + ghz(CPU + "7/scaling_max_freq")
-                + " GHz\nGPU max: " + mhz(GPU + "max_gpuclk") + " MHz"
+                + " GHz\nCPU min: " + ghz(CPU + "0/scaling_min_freq") + " / "
+                + ghz(CPU + "4/scaling_min_freq") + " / " + ghz(CPU + "7/scaling_min_freq")
+                + " GHz\nGPU: " + read(GPU + "min_clock_mhz") + " to "
+                + mhz(GPU + "max_gpuclk") + " MHz"
                 + (cur.isEmpty() ? "\nNo profile set (kernel defaults)" : ""));
     }
 
