@@ -2,6 +2,8 @@
 
 Unofficial LineageOS 23.2 (Android 16) device tree.
 
+Discussion, questions and bug reports: [XDA thread](https://xdaforums.com/t/rom-unofficial-16-alpha-lineageos-23-2-for-rog-phone-5s-anakin.4813185/). Bugs can also go in [GitHub issues](https://github.com/mantarthedarkone/Asus-ROG-Phone-5s-DeviceTree/issues).
+
 > [!CAUTION]
 > **Disclaimer.** Use at your own risk. This is unofficial, alpha software, not made or supported by ASUS or LineageOS. Unlocking the bootloader and flashing this ROM wipes your data, can void your warranty, and can brick your phone. I am not responsible for bricked or damaged hardware, lost data, or anything else that happens to your device as a result of installing it. By installing it you accept all of that risk yourself. If you don't want to assume the risk, don't install it.
 
